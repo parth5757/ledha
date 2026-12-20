@@ -1,0 +1,43 @@
+import pytest
+from rest_framework.test import APIClient
+
+from apps.core.tenancy import HEADER as BUSINESS_HEADER
+from tests.factories import make_business, make_member
+
+
+def api_client(user=None, business=None, **headers) -> APIClient:
+    """APIClient logged in as ``user`` and working on ``business``."""
+    client = APIClient()
+    if user is not None:
+        client.force_authenticate(user)
+    if business is not None:
+        headers[BUSINESS_HEADER] = str(business.pk)
+    client.credentials(
+        **{f"HTTP_{name.upper().replace('-', '_')}": v for name, v in headers.items()}
+    )
+    return client
+
+
+@pytest.fixture
+def business_a(db):
+    return make_business("Business A")
+
+
+@pytest.fixture
+def business_b(db):
+    return make_business("Business B")
+
+
+@pytest.fixture
+def owner_a(business_a):
+    return make_member(business_a)
+
+
+@pytest.fixture
+def owner_b(business_b):
+    return make_member(business_b)
+
+
+@pytest.fixture
+def client_a(owner_a, business_a):
+    return api_client(owner_a, business_a)

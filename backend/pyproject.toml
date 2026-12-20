@@ -12,6 +12,8 @@ dependencies = [
     "psycopg[binary]>=3.2,<4",
     "redis>=5.2,<7",
     "gunicorn>=23,<24",
+    "celery[redis]>=5.4,<6",
+    "django-filter>=24.3,<26",
 ]
 
 [project.optional-dependencies]
@@ -38,9 +40,12 @@ extend-exclude = ["**/migrations/*"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
+# RUF012 flags Django's class-level declarations (Meta.fields, constraints, ...),
+# which Django reads as class attributes by design.
+ignore = ["RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S106"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"

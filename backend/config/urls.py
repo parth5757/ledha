@@ -13,3 +13,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/v1/", include(api_v1_patterns)),
 ]
+
+# Errors outside DRF views (unknown URLs, crashes) also use the standard error format.
+handler404 = "apps.core.exception_handler.handler404"
+handler500 = "apps.core.exception_handler.handler500"
