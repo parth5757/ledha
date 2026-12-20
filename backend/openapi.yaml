@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Ledha API
+  version: 1.0.0
+  description: Accounting, billing and inventory API for Ledha.
+paths:
+  /api/v1/health/:
+    get:
+      operationId: health_check
+      description: 'Liveness and dependency check. Public: no login and no business
+        needed.'
+      tags:
+      - health
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+          description: ''
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthStatusEnum'
+        database:
+          $ref: '#/components/schemas/HealthStatusEnum'
+        redis:
+          $ref: '#/components/schemas/HealthStatusEnum'
+      required:
+      - database
+      - redis
+      - status
+    HealthStatusEnum:
+      enum:
+      - ok
+      - error
+      type: string
+      description: |-
+        * `ok` - ok
+        * `error` - error

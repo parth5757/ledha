@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info/
+.eggs/
+.ruff_cache/
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+media/
+staticfiles/
+
+# Node
+node_modules/
+.pnpm-store/
+.pnpm-debug.log
+npm-debug.log*
+
+# Build output
+dist/
+build/
+out/
+.expo/
+*.tsbuildinfo
+.eslintcache
+
+# Coverage / test output
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+coverage/
+*.lcov
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.bak
+*.tmp
+
+# Local Claude Code project guide (kept out of the repo on purpose)
+CLAUDE.md
