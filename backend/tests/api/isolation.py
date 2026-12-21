@@ -1,10 +1,11 @@
 """Endpoint discovery and tenant-isolation checks (testing plan A5.1).
 
 ``discover()`` walks the URLconf and returns every route under /api/v1/. Each one must be
-a tenant viewset (``TenantGenericViewSet``), an account-scoped view
-(``AccountScopedMixin``: logged in, no business) or a view on ``PUBLIC_VIEWS``.
-``check_isolation()`` runs the A5.1 checks against one tenant endpoint and raises
-AssertionError listing every leak.
+a tenant viewset (``TenantGenericViewSet``), a report (``TenantReportView``), an
+account-scoped view (``AccountScopedMixin``: logged in, no business) or a view on
+``PUBLIC_VIEWS``. ``check_isolation()`` runs the A5.1 checks against one tenant endpoint
+and ``check_report_isolation()`` against one report; both raise AssertionError listing
+every leak.
 ``check_requires_login()`` checks that an endpoint refuses anonymous requests.
 """
 
@@ -22,10 +23,10 @@ from apps.accounts import views as accounts_views
 from apps.audit.services import snapshot
 from apps.core.models import TenantModel
 from apps.core.views import AccountScopedMixin, HealthView
-from apps.core.viewsets import TenantGenericViewSet
+from apps.core.viewsets import TenantGenericViewSet, TenantReportView
 from apps.tenancy.views import InvitePreviewView
 from tests.conftest import api_client
-from tests.factories import TENANT_FACTORIES
+from tests.factories import REPORT_FACTORIES, TENANT_FACTORIES
 
 API_PREFIX = "api/v1/"
 
@@ -57,6 +58,10 @@ class Endpoint:
     @property
     def is_tenant(self) -> bool:
         return issubclass(self.view_class, TenantGenericViewSet)
+
+    @property
+    def is_report(self) -> bool:
+        return issubclass(self.view_class, TenantReportView)
 
     @property
     def is_account(self) -> bool:
@@ -128,7 +133,7 @@ def unscoped_views(endpoints: list[Endpoint]) -> list[str]:
     return [
         e.label
         for e in endpoints
-        if not e.is_tenant and not e.is_account and e.view_class not in PUBLIC_VIEWS
+        if not (e.is_tenant or e.is_report or e.is_account) and e.view_class not in PUBLIC_VIEWS
     ]
 
 
@@ -306,3 +311,32 @@ def _check_create(endpoint, client, model, factory, business_a, business_b) -> l
     else:
         problems.append(f"POST with a valid body: expected 201, got {response.status_code}")
     return problems
+
+
+def check_report_isolation(endpoint: Endpoint, *, user_a, business_a, business_b) -> None:
+    """A report of Business A never contains Business B's data (A5.1 for reports)."""
+    factory = REPORT_FACTORIES.get(endpoint.view_class)
+    assert factory is not None, (
+        f"No report factory for {endpoint.view_class.__name__}. Add one to REPORT_FACTORIES "
+        f"in tests/factories.py so the tenant-isolation test covers this report."
+    )
+    url = endpoint.url()
+    problems = login_problems(endpoint, url, None, business_a)
+
+    response = _send(api_client(user_a, business_b), "get", url)
+    if response.status_code != 403:
+        problems.append(
+            f"GET with Business B's X-Business-ID: expected 403, got {response.status_code}"
+        )
+
+    mine, theirs = factory.seed(business_a), factory.seed(business_b)
+    response = _send(api_client(user_a, business_a), "get", url)
+    if response.status_code != 200:
+        problems.append(f"GET: expected 200, got {response.status_code}")
+    else:
+        found = factory.markers(response.json())
+        if found & theirs:
+            problems.append("The report shows Business B's data.")
+        if not mine <= found:
+            problems.append("The report does not show Business A's own data.")
+    assert not problems, f"{endpoint.label} leaks across businesses:\n  " + "\n  ".join(problems)

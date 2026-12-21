@@ -22,6 +22,7 @@ business is resolved, so they can read ``request.membership``.
 from django.db import transaction
 from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import idempotency, services
 from .schema import TenantAutoSchema
@@ -45,9 +46,34 @@ class PartialUpdateMixin:
         return Response(serializer.data)
 
 
-class TenantGenericViewSet(viewsets.GenericViewSet):
+class TenantScopedMixin:
+    """Login first (401), then business membership (400/403), then role permissions.
+
+    Business resolution happens before the permission classes run, so they can read
+    ``request.membership``.
+    """
+
     schema = TenantAutoSchema()
 
+    def check_permissions(self, request):
+        if not (request.user and request.user.is_authenticated):
+            self.permission_denied(request)
+        resolve_business(request)
+        super().check_permissions(request)
+
+
+class TenantReportView(TenantScopedMixin, APIView):
+    """Base for report endpoints: read-only, scoped to ``request.business``.
+
+    A report must read only ``request.business``'s rows (``for_business``). The
+    isolation test seeds data in two businesses through ``REPORT_FACTORIES`` in
+    tests/factories.py and checks that one business's report never shows the other's.
+    """
+
+    http_method_names = ["get", "head", "options"]
+
+
+class TenantGenericViewSet(TenantScopedMixin, viewsets.GenericViewSet):
     def __init_subclass__(cls, **kwargs):
         super().__init_subclass__(**kwargs)
         # DRF's hooks call serializer.save(), which would skip the business, the
@@ -60,13 +86,6 @@ class TenantGenericViewSet(viewsets.GenericViewSet):
                 )
 
     # --- Tenancy -----------------------------------------------------------------
-
-    def check_permissions(self, request):
-        # Login first (401), then business membership (400/403), then role permissions.
-        if not (request.user and request.user.is_authenticated):
-            self.permission_denied(request)
-        resolve_business(request)
-        super().check_permissions(request)
 
     def get_queryset(self):
         queryset = super().get_queryset()

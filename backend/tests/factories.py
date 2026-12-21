@@ -12,6 +12,8 @@ from decimal import Decimal
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.ledger import services as ledger
+from apps.ledger.models import Account, AccountType
 from apps.tenancy.models import Business, Invite, Membership, Role
 from tests.tenant_testapp.models import Gadget, Widget
 
@@ -102,6 +104,39 @@ class WidgetFactory(TenantFactory):
         }
 
 
+def make_account(business: Business, type: str = AccountType.ASSET, **fields) -> Account:
+    fields.setdefault("code", unique("T"))
+    fields.setdefault("name", unique("Account"))
+    return Account.objects.create(business=business, type=type, **fields)
+
+
+def post(business: Business, *pairs, day=None, user=None, source_type="test"):
+    """Post one entry. ``pairs`` are (debit account, credit account, amount) tuples."""
+    from datetime import date
+
+    lines = []
+    for debit_account, credit_account, amount in pairs:
+        lines.append(ledger.Line(account=debit_account, debit=Decimal(amount)))
+        lines.append(ledger.Line(account=credit_account, credit=Decimal(amount)))
+    return ledger.post_journal(
+        business=business,
+        user=user,
+        date=day or date(2026, 6, 1),
+        lines=lines,
+        source_type=source_type,
+    )
+
+
+class AccountFactory(TenantFactory):
+    model = Account
+
+    def make(self, business):
+        return make_account(business)
+
+    def payload(self, business):
+        return {}
+
+
 class MembershipFactory(TenantFactory):
     model = Membership
 
@@ -124,5 +159,53 @@ class InviteFactory(TenantFactory):
 
 TENANT_FACTORIES: dict[type, TenantFactory] = {
     factory.model: factory
-    for factory in (GadgetFactory(), WidgetFactory(), MembershipFactory(), InviteFactory())
+    for factory in (
+        GadgetFactory(),
+        WidgetFactory(),
+        MembershipFactory(),
+        InviteFactory(),
+        AccountFactory(),
+    )
 }
+
+
+# --- Reports -------------------------------------------------------------------------
+#
+# ``REPORT_FACTORIES`` maps every report view to a factory that puts data into one
+# business and finds that data in a report response. The isolation test seeds two
+# businesses and checks that one business's report never shows the other's data.
+
+
+class ReportFactory:
+    def seed(self, business: Business) -> set[str]:
+        """Write data the report must show; return markers that identify it."""
+        raise NotImplementedError
+
+    def markers(self, response_json) -> set[str]:
+        """The markers present in a report response."""
+        raise NotImplementedError
+
+
+class TrialBalanceFactory(ReportFactory):
+    def seed(self, business):
+        from apps.core.dates import business_today
+        from apps.ledger.services import ensure_system_accounts, system_account
+
+        ensure_system_accounts(business=business, user=None)
+        account = make_account(business)
+        # Today: the report's default period is this financial year up to today.
+        capital = system_account(business, "capital")
+        post(business, (account, capital, "100.00"), day=business_today())
+        return {str(account.pk)}
+
+    def markers(self, response_json):
+        return {row["account_id"] for row in response_json["rows"]}
+
+
+def _report_factories() -> dict:
+    from apps.ledger.views import TrialBalanceView
+
+    return {TrialBalanceView: TrialBalanceFactory()}
+
+
+REPORT_FACTORIES = _report_factories()

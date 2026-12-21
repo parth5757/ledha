@@ -10,6 +10,7 @@ import pytest
 
 from tests.api.isolation import (
     check_isolation,
+    check_report_isolation,
     check_requires_login,
     discover,
     unscoped_views,
@@ -22,6 +23,7 @@ pytestmark = pytest.mark.django_db
 ENDPOINTS = discover()
 TENANT_ENDPOINTS = [e for e in ENDPOINTS if e.is_tenant]
 ACCOUNT_ENDPOINTS = [e for e in ENDPOINTS if e.is_account]
+REPORT_ENDPOINTS = [e for e in ENDPOINTS if e.is_report]
 LEAKY_URLCONF = "tests.api.leaky_urls"
 GADGETS_URL = "/api/v1/test/gadgets/"
 
@@ -39,6 +41,15 @@ def test_endpoints_are_discovered():
 
 def test_every_api_view_is_tenant_scoped_or_public():
     assert unscoped_views(ENDPOINTS) == []
+
+
+def test_report_endpoints_are_discovered():
+    assert "report-trial-balance" in {e.name for e in REPORT_ENDPOINTS}
+
+
+@pytest.mark.parametrize("endpoint", REPORT_ENDPOINTS, ids=lambda e: e.label)
+def test_report_isolation(endpoint, owner_a, business_a, business_b, owner_b):
+    check_report_isolation(endpoint, user_a=owner_a, business_a=business_a, business_b=business_b)
 
 
 def test_account_endpoints_are_discovered():

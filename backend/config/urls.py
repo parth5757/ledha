@@ -9,6 +9,7 @@ api_v1_patterns = [
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
     path("", include("apps.accounts.urls")),
     path("", include("apps.tenancy.urls")),
+    path("", include("apps.ledger.urls")),
 ]
 
 urlpatterns = [

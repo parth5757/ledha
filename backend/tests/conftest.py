@@ -56,3 +56,16 @@ def owner_b(business_b):
 @pytest.fixture
 def client_a(owner_a, business_a):
     return api_client(owner_a, business_a)
+
+
+def run_commit_checks() -> None:
+    """Run deferred constraint triggers now, as COMMIT would.
+
+    Tests run inside a transaction that is rolled back, so checks deferred to commit
+    (e.g. "every journal entry balances") would otherwise never run.
+    """
+    from django.db import connection
+
+    with connection.cursor() as cursor:
+        cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        cursor.execute("SET CONSTRAINTS ALL DEFERRED")

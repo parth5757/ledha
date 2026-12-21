@@ -5,9 +5,9 @@
 
 
 def create_chart_of_accounts(*, business, user) -> None:
-    """Create the system accounts of a new business (development plan 3.3 Money).
+    """Create the system accounts of a new business (development plan 3.3 Money):
+    Cash, Bank, Sales, Purchases, GST input/output, Inventory, COGS, Capital and the rest
+    (``apps.ledger.chart``)."""
+    from apps.ledger.services import ensure_system_accounts
 
-    Task 4 fills this in: Cash, Bank, Sales, Purchases, GST input/output accounts,
-    Inventory, COGS, Capital and the rest.
-    """
-    return None
+    ensure_system_accounts(business=business, user=user)

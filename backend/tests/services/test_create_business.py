@@ -9,6 +9,8 @@ from freezegun import freeze_time
 
 from apps.audit.models import AuditLog
 from apps.inventory.models import Warehouse
+from apps.ledger.chart import SYSTEM_ACCOUNTS
+from apps.ledger.models import Account
 from apps.numbering.models import DEFAULT_PREFIXES, DocType, NumberSeries
 from apps.numbering.services import next_number
 from apps.tenancy import services, setup
@@ -17,7 +19,7 @@ from tests.factories import make_gstin, make_user
 
 pytestmark = pytest.mark.django_db
 
-ALL_TABLES = (Business, Membership, FinancialYear, Warehouse, NumberSeries, AuditLog)
+ALL_TABLES = (Business, Membership, FinancialYear, Warehouse, NumberSeries, Account, AuditLog)
 
 
 def counts():
@@ -60,6 +62,16 @@ def test_creates_everything(owner):
     assert business.pan == "AAACR5055K"  # taken from the GSTIN
 
 
+def test_creates_the_system_accounts(owner):
+    business = create(owner)
+    accounts = {a.system_key: a for a in Account.objects.filter(business=business)}
+    assert set(accounts) == {spec.key for spec in SYSTEM_ACCOUNTS}
+    for spec in SYSTEM_ACCOUNTS:
+        account = accounts[spec.key]
+        assert (account.code, account.name, account.type) == (spec.code, spec.name, spec.type)
+        assert account.is_system and account.is_active and account.created_by == owner
+
+
 def test_every_record_is_audited(owner):
     business = create(owner)
     logged = set(
@@ -71,6 +83,7 @@ def test_every_record_is_audited(owner):
         "tenancy.FinancialYear",
         "inventory.Warehouse",
         "numbering.NumberSeries",
+        "ledger.Account",
     }
 
 
@@ -110,6 +123,7 @@ def test_chart_of_accounts_hook_runs_inside_the_transaction(owner, monkeypatch):
     "step",
     [
         "apps.tenancy.setup.create_chart_of_accounts",
+        "apps.ledger.services.ensure_system_accounts",
         "apps.tenancy.services.create_default_warehouse",
         "apps.numbering.services.create_series",
     ],

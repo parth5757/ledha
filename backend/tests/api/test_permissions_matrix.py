@@ -7,7 +7,8 @@ endpoint cannot be added without deciding who may use it.
 
 Allowed means the role is not refused (no 401/403); the request may still fail for
 other reasons (validation). Denied means 403 ``permission_denied``.
-Account-scoped endpoints (``/businesses/``) are covered in tests/api/test_businesses.py.
+Reports are included. Account-scoped endpoints (``/businesses/``) are covered in
+tests/api/test_businesses.py.
 """
 
 import pytest
@@ -21,6 +22,7 @@ pytestmark = pytest.mark.django_db
 
 ALL = frozenset(Role.values)
 OWNER = frozenset({Role.OWNER})
+BOOKS = frozenset({Role.OWNER, Role.ACCOUNTANT})  # accounting and reports
 
 EXPECTED: dict[tuple[str, str], frozenset[str]] = {
     # Test-only endpoints (tests/tenant_testapp): any member.
@@ -47,9 +49,14 @@ EXPECTED: dict[tuple[str, str], frozenset[str]] = {
     ("invite-list", "post"): OWNER,
     ("invite-detail", "get"): OWNER,
     ("invite-revoke", "post"): OWNER,
+    # Accounting (2.2.4: accountant does all accounting and reports; billing staff
+    # "cannot see ... reports"; store staff "no money screens").
+    ("account-list", "get"): BOOKS,
+    ("account-detail", "get"): BOOKS,
+    ("report-trial-balance", "get"): BOOKS,
 }
 
-TENANT_ENDPOINTS = [e for e in discover() if e.is_tenant]
+TENANT_ENDPOINTS = [e for e in discover() if e.is_tenant or e.is_report]
 CASES = [
     (endpoint, method, role)
     for endpoint in TENANT_ENDPOINTS
@@ -61,11 +68,15 @@ CASES = [
 def check_permission(endpoint, method: str, role: str, allowed: bool) -> None:
     business = make_business()
     user = make_member(business, role)
-    factory = TENANT_FACTORIES[_model(endpoint)]
-    obj = factory.make(business)
-    url = endpoint.url(obj.pk) if endpoint.is_detail else endpoint.url()
+    if endpoint.is_report:
+        url, body = endpoint.url(), None
+    else:
+        factory = TENANT_FACTORIES[_model(endpoint)]
+        obj = factory.make(business)
+        url = endpoint.url(obj.pk) if endpoint.is_detail else endpoint.url()
+        body = factory.payload(business)
 
-    response = _send(api_client(user, business), method, url, factory.payload(business))
+    response = _send(api_client(user, business), method, url, body)
     code = _error_code(response)
     where = f"{role} {method.upper()} {endpoint.label}"
     if allowed:

@@ -97,3 +97,18 @@ def test_businesses_do_not_need_the_business_header(schema):
     assert "X-Business-ID" not in {p["name"] for p in params}
     member_params = schema["paths"]["/api/v1/members/"]["get"]["parameters"]
     assert "X-Business-ID" in {p["name"] for p in member_params}
+
+
+def test_ledger_endpoints_are_documented(schema):
+    assert set(schema["paths"]["/api/v1/accounts/"]) == {"get"}
+    assert set(schema["paths"]["/api/v1/accounts/{id}/"]) == {"get"}
+    report = schema["paths"]["/api/v1/reports/trial-balance/"]
+    assert set(report) == {"get"}
+    params = {p["name"] for p in report["get"]["parameters"]}
+    assert {"date_from", "date_to", "include_zero", "X-Business-ID"} <= params
+
+
+def test_trial_balance_money_is_a_string(schema):
+    row = schema["components"]["schemas"]["TrialBalanceRow"]["properties"]
+    for name in ("opening_debit", "period_credit", "closing_debit"):
+        assert row[name]["type"] == "string", name

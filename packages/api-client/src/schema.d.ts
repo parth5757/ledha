@@ -4,6 +4,46 @@
  */
 
 export interface paths {
+    "/api/v1/accounts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The chart of accounts (read-only for now: custom accounts come with banking and
+         *     expenses). Owner and accountant.
+         */
+        get: operations["accounts_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/accounts/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description The chart of accounts (read-only for now: custom accounts come with banking and
+         *     expenses). Owner and accountant.
+         */
+        get: operations["accounts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/invites/accept/": {
         parameters: {
             query?: never;
@@ -406,10 +446,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/trial-balance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Opening balance, movements in the period and closing balance per account, from the journal. Total debits always equal total credits. */
+        get: operations["report_trial_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        Account: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly code: string;
+            readonly name: string;
+            readonly type: components["schemas"]["TypeEnum"];
+            /** @description The side where this account's balance normally sits. */
+            readonly normal_balance: string;
+            readonly is_system: boolean;
+            /** @description Set on system accounts; services look them up by it. */
+            readonly system_key: string;
+            readonly is_active: boolean;
+        };
         /** @description A business as one of its members sees it, with their own role in it. */
         Business: {
             /** Format: uuid */
@@ -603,6 +680,21 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        PaginatedAccountList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Account"][];
+        };
         PaginatedInviteList: {
             /** @example 123 */
             count: number;
@@ -708,6 +800,45 @@ export interface components {
             access: string;
             refresh: string;
         };
+        TrialBalance: {
+            /** Format: date */
+            date_from: string;
+            /** Format: date */
+            date_to: string;
+            rows: components["schemas"]["TrialBalanceRow"][];
+            totals: components["schemas"]["_Amounts"];
+            /** @description Always true unless the ledger is corrupt. */
+            is_balanced: boolean;
+        };
+        TrialBalanceRow: {
+            /** Format: decimal */
+            opening_debit: string;
+            /** Format: decimal */
+            opening_credit: string;
+            /** Format: decimal */
+            period_debit: string;
+            /** Format: decimal */
+            period_credit: string;
+            /** Format: decimal */
+            closing_debit: string;
+            /** Format: decimal */
+            closing_credit: string;
+            /** Format: uuid */
+            account_id: string;
+            code: string;
+            name: string;
+            type: components["schemas"]["TypeEnum"];
+            system_key: string;
+        };
+        /**
+         * @description * `asset` - Asset
+         *     * `liability` - Liability
+         *     * `equity` - Equity
+         *     * `income` - Income
+         *     * `expense` - Expense
+         * @enum {string}
+         */
+        TypeEnum: "asset" | "liability" | "equity" | "income" | "expense";
         User: {
             /** Format: uuid */
             readonly id: string;
@@ -726,6 +857,20 @@ export interface components {
             /** Format: date-time */
             readonly date_joined: string;
         };
+        _Amounts: {
+            /** Format: decimal */
+            opening_debit: string;
+            /** Format: decimal */
+            opening_credit: string;
+            /** Format: decimal */
+            period_debit: string;
+            /** Format: decimal */
+            period_credit: string;
+            /** Format: decimal */
+            closing_debit: string;
+            /** Format: decimal */
+            closing_credit: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -735,6 +880,140 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    accounts_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                is_system?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `asset` - Asset
+                 *     * `liability` - Liability
+                 *     * `equity` - Equity
+                 *     * `income` - Income
+                 *     * `expense` - Expense
+                 */
+                type?: "asset" | "equity" | "expense" | "income" | "liability";
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAccountList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accounts_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this account. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     invite_accept: {
         parameters: {
             query?: never;
@@ -2338,6 +2617,67 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    report_trial_balance: {
+        parameters: {
+            query?: {
+                /** @description First day of the period. Default: start of this financial year. */
+                date_from?: string;
+                /** @description Last day. Default: today (India). */
+                date_to?: string;
+                /** @description Also list active accounts with no entries. */
+                include_zero?: boolean;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrialBalance"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -4,6 +4,155 @@ info:
   version: 1.0.0
   description: Accounting, billing and inventory API for Ledha.
 paths:
+  /api/v1/accounts/:
+    get:
+      operationId: accounts_list
+      description: |-
+        The chart of accounts (read-only for now: custom accounts come with banking and
+        expenses). Owner and accountant.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - in: query
+        name: is_system
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - asset
+          - equity
+          - expense
+          - income
+          - liability
+        description: |-
+          * `asset` - Asset
+          * `liability` - Liability
+          * `equity` - Equity
+          * `income` - Income
+          * `expense` - Expense
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAccountList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/accounts/{id}/:
+    get:
+      operationId: accounts_retrieve
+      description: |-
+        The chart of accounts (read-only for now: custom accounts come with banking and
+        expenses). Owner and accountant.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this account.
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/auth/invites/accept/:
     post:
       operationId: invite_accept
@@ -1450,8 +1599,121 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/reports/trial-balance/:
+    get:
+      operationId: report_trial_balance
+      description: Opening balance, movements in the period and closing balance per
+        account, from the journal. Total debits always equal total credits.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        description: 'First day of the period. Default: start of this financial year.'
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+        description: 'Last day. Default: today (India).'
+      - in: query
+        name: include_zero
+        schema:
+          type: boolean
+          default: false
+        description: Also list active accounts with no entries.
+      tags:
+      - reports
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrialBalance'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
 components:
   schemas:
+    Account:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          readOnly: true
+        normal_balance:
+          type: string
+          readOnly: true
+          description: The side where this account's balance normally sits.
+        is_system:
+          type: boolean
+          readOnly: true
+        system_key:
+          type: string
+          readOnly: true
+          description: Set on system accounts; services look them up by it.
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - code
+      - id
+      - is_active
+      - is_system
+      - name
+      - normal_balance
+      - system_key
+      - type
     Business:
       type: object
       description: A business as one of its members sees it, with their own role in
@@ -1912,6 +2174,29 @@ components:
       - is_active
       - role
       - user
+    PaginatedAccountList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Account'
     PaginatedInviteList:
       type: object
       required:
@@ -2147,6 +2432,94 @@ components:
       required:
       - access
       - refresh
+    TrialBalance:
+      type: object
+      properties:
+        date_from:
+          type: string
+          format: date
+        date_to:
+          type: string
+          format: date
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrialBalanceRow'
+        totals:
+          $ref: '#/components/schemas/_Amounts'
+        is_balanced:
+          type: boolean
+          description: Always true unless the ledger is corrupt.
+      required:
+      - date_from
+      - date_to
+      - is_balanced
+      - rows
+      - totals
+    TrialBalanceRow:
+      type: object
+      properties:
+        opening_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        opening_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        period_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        period_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        account_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/TypeEnum'
+        system_key:
+          type: string
+      required:
+      - account_id
+      - closing_credit
+      - closing_debit
+      - code
+      - name
+      - opening_credit
+      - opening_debit
+      - period_credit
+      - period_debit
+      - system_key
+      - type
+    TypeEnum:
+      enum:
+      - asset
+      - liability
+      - equity
+      - income
+      - expense
+      type: string
+      description: |-
+        * `asset` - Asset
+        * `liability` - Liability
+        * `equity` - Equity
+        * `income` - Income
+        * `expense` - Expense
     User:
       type: object
       properties:
@@ -2182,6 +2555,40 @@ components:
       - id
       - language
       - phone
+    _Amounts:
+      type: object
+      properties:
+        opening_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        opening_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        period_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        period_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_debit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+        closing_credit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+      required:
+      - closing_credit
+      - closing_debit
+      - opening_credit
+      - opening_debit
+      - period_credit
+      - period_debit
   securitySchemes:
     jwtAuth:
       type: http
