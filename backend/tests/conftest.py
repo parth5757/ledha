@@ -1,12 +1,21 @@
 import pytest
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
+from apps.accounts.services import issue_tokens
 from apps.core.tenancy import HEADER as BUSINESS_HEADER
 from tests.factories import make_business, make_member
 
 
+@pytest.fixture(autouse=True)
+def _clear_throttle_counters():
+    cache.clear()
+    yield
+    cache.clear()
+
+
 def api_client(user=None, business=None, **headers) -> APIClient:
-    """APIClient logged in as ``user`` and working on ``business``."""
+    """APIClient logged in as ``user`` (without a token) and working on ``business``."""
     client = APIClient()
     if user is not None:
         client.force_authenticate(user)
@@ -16,6 +25,12 @@ def api_client(user=None, business=None, **headers) -> APIClient:
         **{f"HTTP_{name.upper().replace('-', '_')}": v for name, v in headers.items()}
     )
     return client
+
+
+def jwt_client(user, business=None, **headers) -> APIClient:
+    """APIClient that sends a real access token for ``user``, like a frontend does."""
+    headers["Authorization"] = f"Bearer {issue_tokens(user)['access']}"
+    return api_client(None, business, **headers)
 
 
 @pytest.fixture

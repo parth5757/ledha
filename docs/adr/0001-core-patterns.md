@@ -7,7 +7,8 @@ Status: accepted (Task 2) · Spec: development plan 3.2.1–3.2.8
 - Every business record inherits `apps.core.models.TenantModel` (UUID id, `business`,
   `created_at`, `updated_at`, `created_by`). Query it with
   `Model.objects.for_business(business)`.
-- Every tenant endpoint is a `apps.core.viewsets.TenantViewSet` with a
+- Every tenant endpoint is a `apps.core.viewsets.TenantViewSet` (or a
+  `TenantGenericViewSet` with only some DRF mixins, see ADR 0002) with a
   `apps.core.serializers.TenantModelSerializer`.
   - The viewset requires login, then resolves `X-Business-ID` to `request.business` and
     `request.membership`. A missing or malformed header gives 400 `business_required`.
@@ -16,7 +17,7 @@ Status: accepted (Task 2) · Spec: development plan 3.2.1–3.2.8
   - The serializer limits every foreign key to a tenant model to the current business.
     It makes `business` and `created_by` read-only.
 - **Why not a Django middleware:** it runs before DRF authentication, so with JWT
-  (Task 3) it cannot see the user. Business resolution happens in
+  (ADR 0002) it cannot see the user. Business resolution happens in
   `TenantViewSet.check_permissions()`, before role permission classes run, so they can
   read `request.membership`.
 - `apps.core.request_context.RequestContextMiddleware` (a real Django middleware) only

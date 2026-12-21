@@ -39,3 +39,61 @@ def test_errors_use_the_standard_format(schema):
 def test_money_is_a_string(schema):
     price = schema["components"]["schemas"]["Gadget"]["properties"]["price"]
     assert price["type"] == "string"
+
+
+def test_auth_endpoints_are_documented(schema):
+    for path in (
+        "/api/v1/auth/register/",
+        "/api/v1/auth/login/",
+        "/api/v1/auth/refresh/",
+        "/api/v1/auth/logout/",
+        "/api/v1/auth/password-reset/",
+        "/api/v1/auth/password-reset/confirm/",
+        "/api/v1/me/",
+        "/api/v1/me/password/",
+    ):
+        assert path in schema["paths"], path
+
+
+def test_bearer_security(schema):
+    schemes = schema["components"]["securitySchemes"]
+    assert any(s.get("scheme") == "bearer" for s in schemes.values())
+    me = schema["paths"]["/api/v1/me/"]["get"]
+    assert any(set(req) & set(schemes) for req in me["security"])
+    login = schema["paths"]["/api/v1/auth/login/"]["post"]
+    assert all(not req for req in login.get("security", [{}]))
+
+
+def test_auth_errors_are_documented(schema):
+    responses = schema["paths"]["/api/v1/auth/login/"]["post"]["responses"]
+    for code in ("400", "401", "429"):
+        ref = responses[code]["content"]["application/json"]["schema"]["$ref"]
+        assert ref == "#/components/schemas/ErrorResponse"
+
+
+def test_business_and_people_endpoints_are_documented(schema):
+    for path in (
+        "/api/v1/businesses/",
+        "/api/v1/businesses/{id}/",
+        "/api/v1/members/",
+        "/api/v1/members/{id}/",
+        "/api/v1/members/{id}/deactivate/",
+        "/api/v1/invites/",
+        "/api/v1/invites/{id}/revoke/",
+        "/api/v1/auth/invites/preview/",
+        "/api/v1/auth/invites/accept/",
+    ):
+        assert path in schema["paths"], path
+
+
+def test_people_are_never_deleted_or_replaced_in_the_contract(schema):
+    assert set(schema["paths"]["/api/v1/members/{id}/"]) == {"get", "patch"}
+    assert "post" not in schema["paths"]["/api/v1/members/"]
+    assert set(schema["paths"]["/api/v1/businesses/{id}/"]) == {"get", "patch"}
+
+
+def test_businesses_do_not_need_the_business_header(schema):
+    params = schema["paths"]["/api/v1/businesses/"]["get"].get("parameters", [])
+    assert "X-Business-ID" not in {p["name"] for p in params}
+    member_params = schema["paths"]["/api/v1/members/"]["get"]["parameters"]
+    assert "X-Business-ID" in {p["name"] for p in member_params}

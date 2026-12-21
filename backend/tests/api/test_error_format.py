@@ -38,7 +38,15 @@ def test_validation_error(client_a):
 
 
 def test_not_authenticated(business_a):
-    assert_error(api_client(None, business_a).get(GADGETS), 403, "not_authenticated")
+    response = api_client(None, business_a).get(GADGETS)
+    assert_error(response, 401, "not_authenticated")
+    assert response.headers["WWW-Authenticate"].startswith("Bearer")
+
+
+def test_bad_token_is_token_not_valid(business_a):
+    response = api_client(None, business_a, Authorization="Bearer not-a-token").get(GADGETS)
+    error = assert_error(response, 401, "token_not_valid")
+    assert error["message"] == "Your session has expired. Please log in again."
 
 
 def test_business_forbidden(owner_a, business_b):

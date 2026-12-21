@@ -13,11 +13,18 @@ class AuditAction(models.TextChoices):
     DELETE = "delete", _("Delete")
     POST = "post", _("Post")
     CANCEL = "cancel", _("Cancel")
+    PASSWORD_CHANGE = "password_change", _("Password change")
+    PASSWORD_RESET = "password_reset", _("Password reset")
 
 
 class AuditLog(models.Model):
+    """One write. ``business`` is empty for account-level events (register, profile,
+    password), which belong to a user rather than to a business."""
+
     id = models.BigAutoField(primary_key=True)
-    business = models.ForeignKey("tenancy.Business", on_delete=models.PROTECT, related_name="+")
+    business = models.ForeignKey(
+        "tenancy.Business", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,

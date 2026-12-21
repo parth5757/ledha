@@ -10,6 +10,9 @@ from .base import INSTALLED_APPS  # noqa: E402
 # Hashing passwords properly is slow and adds nothing to most tests.
 PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
+# Throttle counters live in memory and are cleared before every test (tests/conftest.py).
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
+
 # Celery tasks run in-process, synchronously.
 CELERY_TASK_ALWAYS_EAGER = True
 CELERY_TASK_EAGER_PROPAGATES = True

@@ -1,13 +1,19 @@
 """Tenant isolation for every endpoint (testing plan A5.1).
 
 The endpoints are discovered from the URLconf at collection time, so a new endpoint is
-covered as soon as it is routed. A route that is not a TenantViewSet must be listed in
-PUBLIC_VIEWS (tests/api/isolation.py) or the test fails.
+covered as soon as it is routed. A route that is neither a TenantViewSet nor
+account-scoped (AccountScopedMixin) must be listed in PUBLIC_VIEWS
+(tests/api/isolation.py) or the test fails.
 """
 
 import pytest
 
-from tests.api.isolation import check_isolation, discover, unscoped_views
+from tests.api.isolation import (
+    check_isolation,
+    check_requires_login,
+    discover,
+    unscoped_views,
+)
 from tests.conftest import api_client
 from tests.factories import make_member
 
@@ -15,6 +21,7 @@ pytestmark = pytest.mark.django_db
 
 ENDPOINTS = discover()
 TENANT_ENDPOINTS = [e for e in ENDPOINTS if e.is_tenant]
+ACCOUNT_ENDPOINTS = [e for e in ENDPOINTS if e.is_account]
 LEAKY_URLCONF = "tests.api.leaky_urls"
 GADGETS_URL = "/api/v1/test/gadgets/"
 
@@ -32,6 +39,15 @@ def test_endpoints_are_discovered():
 
 def test_every_api_view_is_tenant_scoped_or_public():
     assert unscoped_views(ENDPOINTS) == []
+
+
+def test_account_endpoints_are_discovered():
+    assert {"me", "me-password"} <= {e.name for e in ACCOUNT_ENDPOINTS}
+
+
+@pytest.mark.parametrize("endpoint", ACCOUNT_ENDPOINTS, ids=lambda e: e.label)
+def test_account_endpoints_require_login(endpoint):
+    check_requires_login(endpoint)
 
 
 @pytest.mark.parametrize("endpoint", TENANT_ENDPOINTS, ids=lambda e: e.label)
@@ -74,6 +90,14 @@ def test_missing_or_bad_business_header(owner_a, header):
 
 def test_discovery_flags_views_that_bypass_tenant_viewset():
     assert unscoped_views(discover(LEAKY_URLCONF)) == ["/api/v1/unscoped/ [UnscopedView]"]
+
+
+def test_login_check_catches_an_open_account_view(settings):
+    settings.ROOT_URLCONF = LEAKY_URLCONF
+    endpoint = next(e for e in discover(LEAKY_URLCONF) if e.name == "open-account")
+    with pytest.raises(AssertionError) as caught:
+        check_requires_login(endpoint)
+    assert "GET without login: expected 401 not_authenticated, got 200" in str(caught.value)
 
 
 @pytest.mark.parametrize(

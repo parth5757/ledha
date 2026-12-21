@@ -7,6 +7,8 @@ from apps.core.views import HealthView
 api_v1_patterns = [
     path("health/", HealthView.as_view(), name="health"),
     path("schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("", include("apps.accounts.urls")),
+    path("", include("apps.tenancy.urls")),
 ]
 
 urlpatterns = [

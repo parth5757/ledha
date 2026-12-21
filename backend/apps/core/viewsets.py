@@ -10,10 +10,17 @@
 
 Modules point the three hooks (``create_object``, ``update_object``, ``delete_object``)
 at their own services when they have real business rules.
+
+``TenantGenericViewSet`` has all of the above but no actions; endpoints that offer only
+some actions (no delete, no create) combine it with DRF's mixins, listing
+``TenantGenericViewSet`` *first* so its ``perform_*`` hooks win (enforced below).
+``PartialUpdateMixin`` gives PATCH without PUT. Role permissions are
+``apps.tenancy.permissions`` classes in ``permission_classes``; they run after the
+business is resolved, so they can read ``request.membership``.
 """
 
 from django.db import transaction
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.response import Response
 
 from . import idempotency, services
@@ -21,9 +28,36 @@ from .schema import TenantAutoSchema
 from .serializers import TenantModelSerializer
 from .tenancy import resolve_business
 
+_DRF_PERFORM_HOOKS = {
+    "perform_create": mixins.CreateModelMixin.perform_create,
+    "perform_update": mixins.UpdateModelMixin.perform_update,
+    "perform_destroy": mixins.DestroyModelMixin.perform_destroy,
+}
 
-class TenantViewSet(viewsets.ModelViewSet):
+
+class PartialUpdateMixin:
+    """PATCH without PUT: the router only routes the actions a viewset has."""
+
+    def partial_update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(self.get_object(), data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+
+class TenantGenericViewSet(viewsets.GenericViewSet):
     schema = TenantAutoSchema()
+
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        # DRF's hooks call serializer.save(), which would skip the business, the
+        # service layer and the audit log.
+        for name, drf_hook in _DRF_PERFORM_HOOKS.items():
+            if getattr(cls, name) is drf_hook:
+                raise TypeError(
+                    f"{cls.__name__}: list TenantGenericViewSet before DRF's mixins, so "
+                    f"its {name} (which calls the services) is used."
+                )
 
     # --- Tenancy -----------------------------------------------------------------
 
@@ -127,3 +161,14 @@ class TenantViewSet(viewsets.ModelViewSet):
             else:
                 transaction.set_rollback(True)
         return response
+
+
+class TenantViewSet(
+    TenantGenericViewSet,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+):
+    """List, create, retrieve, update and delete, scoped to the current business."""

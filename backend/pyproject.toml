@@ -14,6 +14,8 @@ dependencies = [
     "gunicorn>=23,<24",
     "celery[redis]>=5.4,<6",
     "django-filter>=24.3,<26",
+    "djangorestframework-simplejwt>=5.4,<6",
+    "argon2-cffi>=23.1,<26",
 ]
 
 [project.optional-dependencies]
@@ -22,6 +24,7 @@ dev = [
     "pytest-django>=4.9,<5",
     "pytest-cov>=6,<7",
     "ruff>=0.8,<1",
+    "freezegun>=1.5,<2",
 ]
 
 [build-system]
@@ -45,7 +48,7 @@ select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "SIM", "RUF"]
 ignore = ["RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S107"]  # fake credentials are test data
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"

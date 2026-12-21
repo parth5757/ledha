@@ -1,23 +1,29 @@
 """Endpoint discovery and tenant-isolation checks (testing plan A5.1).
 
 ``discover()`` walks the URLconf and returns every route under /api/v1/. Each one must be
-either a ``TenantViewSet`` or a view on ``PUBLIC_VIEWS``. ``check_isolation()`` runs the
-A5.1 checks against one tenant endpoint and raises AssertionError listing every leak.
+a tenant viewset (``TenantGenericViewSet``), an account-scoped view
+(``AccountScopedMixin``: logged in, no business) or a view on ``PUBLIC_VIEWS``.
+``check_isolation()`` runs the A5.1 checks against one tenant endpoint and raises
+AssertionError listing every leak.
+``check_requires_login()`` checks that an endpoint refuses anonymous requests.
 """
 
 from __future__ import annotations
 
 import json
+import uuid
 from dataclasses import dataclass
 
 from django.urls import URLPattern, URLResolver, get_resolver, reverse
 from drf_spectacular.views import SpectacularAPIView
 from rest_framework import serializers
 
+from apps.accounts import views as accounts_views
 from apps.audit.services import snapshot
 from apps.core.models import TenantModel
-from apps.core.views import HealthView
-from apps.core.viewsets import TenantViewSet
+from apps.core.views import AccountScopedMixin, HealthView
+from apps.core.viewsets import TenantGenericViewSet
+from apps.tenancy.views import InvitePreviewView
 from tests.conftest import api_client
 from tests.factories import TENANT_FACTORIES
 
@@ -25,7 +31,17 @@ API_PREFIX = "api/v1/"
 
 # Views under /api/v1/ that are deliberately not tenant-scoped. Adding a view here is a
 # security decision: it will be reachable without X-Business-ID.
-PUBLIC_VIEWS: set[type] = {HealthView, SpectacularAPIView}
+PUBLIC_VIEWS: set[type] = {
+    HealthView,
+    SpectacularAPIView,
+    accounts_views.RegisterView,
+    accounts_views.LoginView,
+    accounts_views.RefreshView,
+    accounts_views.LogoutView,
+    accounts_views.PasswordResetRequestView,
+    accounts_views.PasswordResetConfirmView,
+    InvitePreviewView,
+}
 
 
 @dataclass(frozen=True)
@@ -40,7 +56,11 @@ class Endpoint:
 
     @property
     def is_tenant(self) -> bool:
-        return issubclass(self.view_class, TenantViewSet)
+        return issubclass(self.view_class, TenantGenericViewSet)
+
+    @property
+    def is_account(self) -> bool:
+        return issubclass(self.view_class, AccountScopedMixin)
 
     @property
     def label(self) -> str:
@@ -104,11 +124,39 @@ def discover(urlconf: str | None = None) -> list[Endpoint]:
 
 
 def unscoped_views(endpoints: list[Endpoint]) -> list[str]:
-    """Routes that are neither tenant-scoped nor deliberately public."""
-    return [e.label for e in endpoints if not e.is_tenant and e.view_class not in PUBLIC_VIEWS]
+    """Routes that are neither tenant-scoped, account-scoped nor deliberately public."""
+    return [
+        e.label
+        for e in endpoints
+        if not e.is_tenant and not e.is_account and e.view_class not in PUBLIC_VIEWS
+    ]
 
 
 # --- The checks ----------------------------------------------------------------------
+
+
+def login_problems(endpoint: Endpoint, url: str, body: dict | None = None, business=None):
+    """Every method without a token must answer 401 ``not_authenticated``, with a
+    ``WWW-Authenticate`` header telling the client to send a bearer token."""
+    problems = []
+    for method in endpoint.methods:
+        response = _send(api_client(None, business), method, url, body)
+        code = _error_code(response)
+        if response.status_code != 401 or code != "not_authenticated":
+            problems.append(
+                f"{method.upper()} without login: expected 401 not_authenticated, "
+                f"got {response.status_code} {code}"
+            )
+        elif not response.headers.get("WWW-Authenticate", "").startswith("Bearer"):
+            problems.append(f"{method.upper()} without login: no WWW-Authenticate: Bearer header")
+    return problems
+
+
+def check_requires_login(endpoint: Endpoint) -> None:
+    """For account-scoped endpoints (logged in, no business). Any id will do for detail
+    routes: the login check must come before the object is looked up."""
+    problems = login_problems(endpoint, endpoint.url(uuid.UUID(int=0)))
+    assert not problems, f"{endpoint.label} is open without login:\n  " + "\n  ".join(problems)
 
 
 def _model(endpoint: Endpoint):
@@ -127,6 +175,8 @@ def _factory(model):
 
 
 def _error_code(response) -> str | None:
+    if not response.content:  # e.g. 204 No Content
+        return None
     try:
         return response.json().get("error", {}).get("code")
     except (ValueError, AttributeError):
@@ -177,17 +227,8 @@ def check_isolation(endpoint: Endpoint, *, user_a, business_a, business_b) -> No
     problems: list[str] = []
     url = endpoint.url(obj_a.pk)
 
-    # Not logged in → rejected for every method. DRF answers 403 instead of 401 while
-    # session auth is the first authenticator (no WWW-Authenticate challenge); the code
-    # is what matters. TODO(Task 3): expect exactly 401 once JWT is the first authenticator.
-    for method in endpoint.methods:
-        response = _send(api_client(None, business_a), method, url, factory.payload(business_a))
-        code = _error_code(response)
-        if response.status_code not in (401, 403) or code != "not_authenticated":
-            problems.append(
-                f"{method.upper()} without login: expected not_authenticated, "
-                f"got {response.status_code} {code}"
-            )
+    # Not logged in → exactly 401 not_authenticated, for every method.
+    problems += login_problems(endpoint, url, factory.payload(business_a), business_a)
 
     # X-Business-ID of a business the user is not a member of → 403, for every method.
     foreign_header = api_client(user_a, business_b)

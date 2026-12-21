@@ -49,6 +49,7 @@ jobs:
       ALLOWED_HOSTS: localhost,127.0.0.1,testserver
       DATABASE_URL: postgres://ledha:ledha@localhost:5432/ledha
       REDIS_URL: redis://localhost:6379/0
+      FRONTEND_URL: http://localhost:5173
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

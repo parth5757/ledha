@@ -9,11 +9,19 @@ from apps.core.request_context import get_request_context
 
 from .models import AuditLog
 
+# Never copied into the audit log, whatever the model.
+SECRET_FIELDS = frozenset({"password"})
+
 
 def snapshot(instance: models.Model) -> dict:
-    """JSON-safe copy of a model's stored fields. Decimals become strings ("1180.00")."""
+    """JSON-safe copy of a model's stored fields. Decimals become strings ("1180.00").
+
+    Secrets (password hashes) are left out.
+    """
     data = {
-        field.attname: getattr(instance, field.attname) for field in instance._meta.concrete_fields
+        field.attname: getattr(instance, field.attname)
+        for field in instance._meta.concrete_fields
+        if field.attname not in SECRET_FIELDS
     }
     return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
 
@@ -33,7 +41,10 @@ def record(
     before: dict | None = None,
     after: dict | None = None,
 ) -> AuditLog:
-    """Add one audit entry. IP and device come from the current request, if any."""
+    """Add one audit entry. IP and device come from the current request, if any.
+
+    ``business`` is None only for account-level events (register, profile, password).
+    """
     if instance is not None:
         model = model or model_label(instance)
         object_id = object_id if object_id is not None else instance.pk

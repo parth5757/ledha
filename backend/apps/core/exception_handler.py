@@ -10,6 +10,7 @@ import logging
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.http import Http404, JsonResponse
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from rest_framework import exceptions, status
 from rest_framework.response import Response
 from rest_framework.serializers import as_serializer_error
@@ -79,6 +80,24 @@ def _code_for(exc: exceptions.APIException) -> str:
     return exc.default_code
 
 
+# Token errors carry technical text ("Given token not valid for any token type").
+# Clients refresh on token_not_valid; people see this message.
+FRIENDLY_MESSAGES = {
+    "token_not_valid": gettext_lazy("Your session has expired. Please log in again."),
+}
+
+
+def _api_error(exc: exceptions.APIException) -> dict:
+    detail = exc.detail
+    if isinstance(detail, dict):
+        # simplejwt: {"detail": "...", "code": "token_not_valid", "messages": [...]}
+        code = str(detail.get("code") or exc.default_code)
+        message = detail.get("detail") or exc.default_detail
+    else:
+        code, message = _code_for(exc), detail
+    return error_body(code, FRIENDLY_MESSAGES.get(code, message))
+
+
 def exception_handler(exc, context):
     if isinstance(exc, LedhaError):
         set_rollback()
@@ -97,7 +116,7 @@ def exception_handler(exc, context):
     elif isinstance(exc, (Http404, exceptions.NotFound)):
         response.data = error_body("not_found", _("Not found."))
     elif isinstance(exc, exceptions.APIException):
-        response.data = error_body(_code_for(exc), exc.detail)
+        response.data = _api_error(exc)
     else:
         # Django PermissionDenied, converted by DRF.
         response.data = error_body("permission_denied", response.data.get("detail", ""))
