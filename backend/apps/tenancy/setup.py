@@ -11,3 +11,10 @@ def create_chart_of_accounts(*, business, user) -> None:
     from apps.ledger.services import ensure_system_accounts
 
     ensure_system_accounts(business=business, user=user)
+
+
+def create_default_units(*, business, user) -> None:
+    """Pieces, Kilogram, Litre and the other common units (``catalog.services``)."""
+    from apps.catalog.services import ensure_default_units
+
+    ensure_default_units(business=business, user=user)

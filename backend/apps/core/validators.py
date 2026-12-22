@@ -104,3 +104,33 @@ def validate_pincode(raw: str) -> str:
     if not re.match(PINCODE_REGEX, pincode):
         raise ValidationError(_("Enter a valid 6-digit PIN code."), code="invalid_pincode")
     return pincode
+
+
+# --- HSN and SAC -------------------------------------------------------------------
+#
+# HSN (goods): 4, 6 or 8 digits. SAC (services): chapter 99, written as 4 or 6 digits.
+# Only the format is checked; there is no HSN master yet.
+
+HSN_REGEX = r"^([0-9]{4}|[0-9]{6}|[0-9]{8})$"
+SAC_PREFIX = "99"
+
+
+def normalize_hsn(raw: str, *, is_service: bool) -> str:
+    """Returns the code without spaces or dots, or raises ValidationError."""
+    code = re.sub(r"[\s.]", "", raw or "")
+    if not re.match(HSN_REGEX, code):
+        raise ValidationError(
+            _("Enter a 4, 6 or 8-digit HSN code (SAC for services)."), code="invalid_hsn"
+        )
+    if is_service:
+        if not code.startswith(SAC_PREFIX) or len(code) == 8:
+            raise ValidationError(
+                _("A service needs a SAC code: 4 or 6 digits starting with 99."),
+                code="invalid_sac",
+            )
+    elif code.startswith(SAC_PREFIX):
+        raise ValidationError(
+            _("Codes starting with 99 are SAC codes for services. Mark this as a service."),
+            code="invalid_hsn",
+        )
+    return code

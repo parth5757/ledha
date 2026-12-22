@@ -8,6 +8,8 @@ from django.db import connection
 from freezegun import freeze_time
 
 from apps.audit.models import AuditLog
+from apps.catalog.models import Unit
+from apps.catalog.services import DEFAULT_UNITS
 from apps.inventory.models import Warehouse
 from apps.ledger.chart import SYSTEM_ACCOUNTS
 from apps.ledger.models import Account
@@ -19,7 +21,16 @@ from tests.factories import make_gstin, make_user
 
 pytestmark = pytest.mark.django_db
 
-ALL_TABLES = (Business, Membership, FinancialYear, Warehouse, NumberSeries, Account, AuditLog)
+ALL_TABLES = (
+    Business,
+    Membership,
+    FinancialYear,
+    Warehouse,
+    NumberSeries,
+    Account,
+    Unit,
+    AuditLog,
+)
 
 
 def counts():
@@ -84,7 +95,23 @@ def test_every_record_is_audited(owner):
         "inventory.Warehouse",
         "numbering.NumberSeries",
         "ledger.Account",
+        "catalog.Unit",
     }
+
+
+def test_creates_the_default_units(owner):
+    business = create(owner)
+    units = Unit.objects.filter(business=business)
+    assert {(u.name, u.symbol, u.uqc_id) for u in units} == set(DEFAULT_UNITS)
+    assert all(u.is_active and u.created_by == owner for u in units)
+
+
+@pytest.mark.parametrize("state_code", ["98", "96", "25"])
+def test_state_code_must_be_a_current_gst_state(owner, state_code):
+    """98 does not exist, 96 is "other country", 25 was merged into 26 in 2020."""
+    with pytest.raises(ValidationError) as caught:
+        create(owner, state_code=state_code, gstin="")
+    assert "state_code" in caught.value.message_dict
 
 
 @pytest.mark.parametrize(
@@ -124,6 +151,7 @@ def test_chart_of_accounts_hook_runs_inside_the_transaction(owner, monkeypatch):
     [
         "apps.tenancy.setup.create_chart_of_accounts",
         "apps.ledger.services.ensure_system_accounts",
+        "apps.catalog.services.ensure_default_units",
         "apps.tenancy.services.create_default_warehouse",
         "apps.numbering.services.create_series",
     ],

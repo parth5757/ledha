@@ -12,8 +12,12 @@ from decimal import Decimal
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.catalog.models import Category, Product, Unit
+from apps.inventory.models import Warehouse
 from apps.ledger import services as ledger
 from apps.ledger.models import Account, AccountType
+from apps.parties.models import Party, PartyType
+from apps.reference.models import TaxKind, TaxRate
 from apps.tenancy.models import Business, Invite, Membership, Role
 from tests.tenant_testapp.models import Gadget, Widget
 
@@ -157,6 +161,105 @@ class InviteFactory(TenantFactory):
         return {"email": f"{unique('invitee')}@example.com", "role": Role.BILLING_STAFF}
 
 
+def gst_rate(percent: str = "18", kind: str = TaxKind.TAXABLE) -> TaxRate:
+    """A seeded GST rate that is in effect today."""
+    from apps.core.dates import business_today
+
+    return TaxRate.objects.in_effect(business_today()).get(
+        kind=kind, rate=Decimal(percent), cess_rate=0
+    )
+
+
+def make_category(business: Business, **fields) -> Category:
+    fields.setdefault("name", unique("Category"))
+    return Category.objects.create(business=business, **fields)
+
+
+def make_unit(business: Business, **fields) -> Unit:
+    fields.setdefault("name", unique("Unit"))
+    fields.setdefault("symbol", unique("u"))
+    fields.setdefault("uqc_id", "NOS")
+    return Unit.objects.create(business=business, **fields)
+
+
+def make_product(business: Business, **fields) -> Product:
+    fields.setdefault("name", unique("Product"))
+    if "unit" not in fields:
+        fields["unit"] = make_unit(business)
+    if "tax_rate" not in fields:
+        fields["tax_rate"] = gst_rate()
+    return Product.objects.create(business=business, **fields)
+
+
+def make_warehouse(business: Business, **fields) -> Warehouse:
+    fields.setdefault("name", unique("Godown"))
+    return Warehouse.objects.create(business=business, **fields)
+
+
+def make_party(business: Business, type: str = PartyType.CUSTOMER, user=None, **fields) -> Party:
+    """Through the service, so the party gets its ledger account (and opening entry)."""
+    from apps.parties.services import create_party
+
+    fields.setdefault("name", unique("Party"))
+    return create_party(business=business, user=user, data={"type": type, **fields})
+
+
+class PartyFactory(TenantFactory):
+    model = Party
+
+    def make(self, business):
+        return make_party(business)
+
+    def payload(self, business):
+        return {"type": PartyType.CUSTOMER, "name": unique("Customer"), "phone": "9825012345"}
+
+
+class CategoryFactory(TenantFactory):
+    model = Category
+
+    def make(self, business):
+        return make_category(business)
+
+    def payload(self, business):
+        return {"name": unique("Category"), "parent": str(make_category(business).pk)}
+
+
+class UnitFactory(TenantFactory):
+    model = Unit
+
+    def make(self, business):
+        return make_unit(business)
+
+    def payload(self, business):
+        return {"name": unique("Unit"), "symbol": unique("u"), "uqc": "KGS"}
+
+
+class ProductFactory(TenantFactory):
+    model = Product
+
+    def make(self, business):
+        return make_product(business)
+
+    def payload(self, business):
+        return {
+            "name": unique("Product"),
+            "unit": str(make_unit(business).pk),
+            "category": str(make_category(business).pk),
+            "tax_rate": gst_rate().pk,
+            "sale_price": "10.00",
+        }
+
+
+class WarehouseFactory(TenantFactory):
+    model = Warehouse
+
+    def make(self, business):
+        return make_warehouse(business)
+
+    def payload(self, business):
+        return {"name": unique("Godown"), "address": "Station Road"}
+
+
 TENANT_FACTORIES: dict[type, TenantFactory] = {
     factory.model: factory
     for factory in (
@@ -165,6 +268,11 @@ TENANT_FACTORIES: dict[type, TenantFactory] = {
         MembershipFactory(),
         InviteFactory(),
         AccountFactory(),
+        CategoryFactory(),
+        UnitFactory(),
+        ProductFactory(),
+        WarehouseFactory(),
+        PartyFactory(),
     )
 }
 

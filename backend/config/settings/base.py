@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
     "django_filters",
@@ -46,6 +47,9 @@ INSTALLED_APPS = [
     "apps.tenancy",
     "apps.audit",
     "apps.numbering",
+    "apps.reference",
+    "apps.catalog",
+    "apps.parties",
     "apps.inventory",
     "apps.ledger",
 ]
@@ -233,6 +237,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "ENUM_NAME_OVERRIDES": {
         "HealthStatusEnum": "apps.core.serializers.STATUS_CHOICES",
+        "AccountTypeEnum": "apps.ledger.models.AccountType",
+        "PartyTypeEnum": "apps.parties.models.PartyType",
     },
     "COMPONENT_SPLIT_REQUEST": True,
 }

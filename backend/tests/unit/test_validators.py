@@ -128,3 +128,41 @@ def test_state_code(value, ok):
     else:
         with pytest.raises(ValidationError):
             validate_state_code(value)
+
+
+# --- HSN and SAC -------------------------------------------------------------------
+
+from apps.core.validators import normalize_hsn  # noqa: E402
+
+
+@pytest.mark.parametrize(
+    ("raw", "is_service", "expected"),
+    [
+        ("1006", False, "1006"),
+        ("100630", False, "100630"),
+        ("1006.30.10", False, "10063010"),  # dots and spaces are removed
+        (" 0401 ", False, "0401"),
+        ("9954", True, "9954"),
+        ("998314", True, "998314"),
+    ],
+)
+def test_valid_hsn(raw, is_service, expected):
+    assert normalize_hsn(raw, is_service=is_service) == expected
+
+
+@pytest.mark.parametrize(
+    ("raw", "is_service", "code"),
+    [
+        ("100", False, "invalid_hsn"),  # too short
+        ("10063", False, "invalid_hsn"),  # 5 digits
+        ("100630101", False, "invalid_hsn"),  # 9 digits
+        ("10A6", False, "invalid_hsn"),
+        ("998314", False, "invalid_hsn"),  # a SAC code on goods
+        ("1006", True, "invalid_sac"),  # an HSN code on a service
+        ("99831410", True, "invalid_sac"),  # SAC has no 8-digit form
+    ],
+)
+def test_invalid_hsn(raw, is_service, code):
+    with pytest.raises(ValidationError) as caught:
+        normalize_hsn(raw, is_service=is_service)
+    assert caught.value.code == code

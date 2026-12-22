@@ -112,3 +112,42 @@ def test_trial_balance_money_is_a_string(schema):
     row = schema["components"]["schemas"]["TrialBalanceRow"]["properties"]
     for name in ("opening_debit", "period_credit", "closing_debit"):
         assert row[name]["type"] == "string", name
+
+
+def test_master_endpoints_are_documented(schema):
+    paths = schema["paths"]
+    for base in ("categories", "units", "products", "warehouses"):
+        assert set(paths[f"/api/v1/{base}/"]) == {"get", "post"}
+        assert set(paths[f"/api/v1/{base}/{{id}}/"]) == {"get", "patch", "delete"}
+        assert set(paths[f"/api/v1/{base}/{{id}}/deactivate/"]) == {"post"}
+    assert "/api/v1/warehouses/{id}/make-default/" in paths
+    search = {p["name"] for p in paths["/api/v1/products/"]["get"]["parameters"]}
+    assert {"search", "category", "is_active"} <= search
+    for name in ("states", "uqc", "tax-rates"):
+        assert set(paths[f"/api/v1/reference/{name}/"]) == {"get"}
+
+
+def test_purchase_price_may_be_missing_from_a_product(schema):
+    product = schema["components"]["schemas"]["Product"]
+    assert "purchase_price" in product["properties"]
+    assert "purchase_price" not in product.get("required", [])
+    assert product["properties"]["sale_price"]["type"] == "string"
+
+
+def test_party_endpoints_are_documented(schema):
+    paths = schema["paths"]
+    assert set(paths["/api/v1/parties/"]) == {"get", "post"}
+    party = schema["components"]["schemas"]["Party"]["properties"]
+    assert party["balance"]["type"] == "string" and party["balance"]["readOnly"]
+    assert party["type"]["$ref"].endswith("/PartyTypeEnum")
+
+
+def test_imports_are_multipart_with_a_binary_template(schema):
+    for base in ("products", "parties"):
+        upload = schema["paths"][f"/api/v1/{base}/import/"]["post"]
+        assert set(upload["requestBody"]["content"]) == {"multipart/form-data"}
+        assert {"200", "201", "400"} <= set(upload["responses"])
+        template = schema["paths"][f"/api/v1/{base}/import-template/"]["get"]
+        content = template["responses"]["200"]["content"]
+        xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        assert content[xlsx]["schema"]["format"] == "binary"

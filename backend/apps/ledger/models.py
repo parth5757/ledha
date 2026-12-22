@@ -117,6 +117,14 @@ class JournalLine(models.Model):
     business = models.ForeignKey("tenancy.Business", on_delete=models.PROTECT, related_name="+")
     entry = models.ForeignKey(JournalEntry, on_delete=models.PROTECT, related_name="lines")
     account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="lines")
+    party = models.ForeignKey(
+        "parties.Party",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="journal_lines",
+        help_text="The customer or vendor this line is about (party statements).",
+    )
     date = models.DateField(help_text="Copy of the entry's date, for report indexes.")
     debit = MoneyField(default=0)
     credit = MoneyField(default=0)
@@ -128,6 +136,7 @@ class JournalLine(models.Model):
         indexes = [
             models.Index(fields=["business", "account", "date"], name="journal_line_account_date"),
             models.Index(fields=["business", "date"], name="journal_line_business_date"),
+            models.Index(fields=["business", "party", "date"], name="journal_line_party_date"),
         ]
         constraints = [
             models.CheckConstraint(

@@ -20,7 +20,13 @@ business is resolved, so they can read ``request.membership``.
 """
 
 from django.db import transaction
-from rest_framework import mixins, status, viewsets
+from django.http import HttpResponse
+from django.utils.translation import gettext as _
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, parsers, serializers, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import SAFE_METHODS
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -191,3 +197,130 @@ class TenantViewSet(
     mixins.ListModelMixin,
 ):
     """List, create, retrieve, update and delete, scoped to the current business."""
+
+
+class MasterViewSet(
+    TenantGenericViewSet,
+    mixins.CreateModelMixin,
+    mixins.RetrieveModelMixin,
+    PartialUpdateMixin,
+    mixins.DestroyModelMixin,
+    mixins.ListModelMixin,
+):
+    """Master data (products, parties, units, ...): list, create, retrieve, PATCH, delete,
+    plus ``deactivate`` and ``reactivate`` (rule R3).
+
+    Delete works only while nothing refers to the record (``PROTECT``); afterwards it
+    answers 409 ``in_use`` and the record must be deactivated instead. Inactive records
+    stay readable (old documents show them) and are filtered out of pickers with
+    ``?is_active=true``.
+
+    Reads use ``read_permission_classes``; everything else ``permission_classes``.
+    """
+
+    read_permission_classes: tuple = ()
+
+    def get_permissions(self):
+        if self.request is not None and self.request.method in SAFE_METHODS:
+            return [permission() for permission in self.read_permission_classes]
+        return super().get_permissions()
+
+    def set_active(self, instance, active: bool):
+        """Hook: modules with rules about (de)activation override this."""
+        return services.update_object(instance, user=self.request.user, data={"is_active": active})
+
+    @extend_schema(request=None, description="Hide the record from pickers. History keeps it.")
+    @action(detail=True, methods=["post"])
+    def deactivate(self, request, pk=None):
+        instance = self.set_active(self.get_object(), False)
+        return Response(self.get_serializer(instance).data)
+
+    @extend_schema(request=None, description="Make a deactivated record usable again.")
+    @action(detail=True, methods=["post"])
+    def reactivate(self, request, pk=None):
+        instance = self.set_active(self.get_object(), True)
+        return Response(self.get_serializer(instance).data)
+
+
+class ImportUploadSerializer(serializers.Serializer):
+    file = serializers.FileField(help_text="An .xlsx file: header row, then one record per row.")
+    dry_run = serializers.BooleanField(
+        default=False, help_text="Check the whole file and report errors; import nothing."
+    )
+
+
+class ImportResultSerializer(serializers.Serializer):
+    created = serializers.IntegerField(help_text="Records created (or that would be, dry run).")
+    dry_run = serializers.BooleanField()
+
+
+class ExcelImportMixin:
+    """Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+    The viewset sets ``import_columns`` and ``import_sheet`` and implements
+    ``import_row(values)``, which creates one record through the module's services.
+    Both actions need ``import_permission_classes``.
+    """
+
+    import_columns: tuple = ()
+    import_sheet = "Import"
+    import_permission_classes: tuple = ()
+
+    def get_permissions(self):
+        if self.action in ("import_file", "import_template"):
+            return [permission() for permission in self.import_permission_classes]
+        return super().get_permissions()
+
+    def import_row(self, values: dict):
+        raise NotImplementedError
+
+    @extend_schema(
+        request={"multipart/form-data": ImportUploadSerializer},
+        responses={201: ImportResultSerializer, 200: ImportResultSerializer},
+        description=(
+            "Validates every row first. Any error: 400 with every row's errors under "
+            "error.fields (e.g. rows[5].sale_price) and nothing is imported. Otherwise "
+            "everything is imported in one transaction (201). Dry run: 200, nothing kept."
+        ),
+    )
+    @action(
+        detail=False,
+        methods=["post"],
+        url_path="import",
+        parser_classes=[parsers.MultiPartParser],
+    )
+    def import_file(self, request):
+        from . import excel
+
+        upload = ImportUploadSerializer(data=request.data)
+        upload.is_valid(raise_exception=True)
+        rows = excel.read_sheet(upload.validated_data["file"], self.import_columns)
+        result = excel.run_import(rows, self.import_row, dry_run=upload.validated_data["dry_run"])
+        if result.errors:
+            failed = len({key.split("]")[0] for key in result.errors})
+            raise excel.ImportRowsInvalid(
+                _("%(count)s rows have errors. Nothing was imported; fix them and upload again.")
+                % {"count": failed},
+                fields=result.errors,
+            )
+        code = status.HTTP_200_OK if result.dry_run else status.HTTP_201_CREATED
+        return Response({"created": result.created, "dry_run": result.dry_run}, status=code)
+
+    @extend_schema(
+        responses={
+            (
+                200,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ): OpenApiTypes.BINARY
+        },
+        description="An Excel template with the columns, an example row and a help sheet.",
+    )
+    @action(detail=False, methods=["get"], url_path="import-template")
+    def import_template(self, request):
+        from . import excel
+
+        content = excel.build_template(self.import_columns, sheet_title=self.import_sheet)
+        response = HttpResponse(content, content_type=excel.XLSX_CONTENT_TYPE)
+        filename = f"ledha-{self.import_sheet.lower()}-template.xlsx"
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response

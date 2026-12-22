@@ -26,6 +26,7 @@ class Capability(models.TextChoices):
     DELETE_DRAFTS = "delete_drafts", _("Delete draft documents")
     CANCEL_DOCUMENTS = "cancel_documents", _("Cancel posted documents")
     MANAGE_MASTERS = "manage_masters", _("Manage products, parties and tax rates")
+    VIEW_PARTIES = "view_parties", _("See customers and vendors")
     VIEW_COST = "view_cost", _("See purchase cost and margin")
     VIEW_REPORTS = "view_reports", _("See reports and GST returns")
     MANAGE_ACCOUNTS = "manage_accounts", _("Journal, banking, loans, expenses and GST")
@@ -47,6 +48,7 @@ ROLE_CAPABILITIES: dict[str, frozenset[str]] = {
     Role.ACCOUNTANT: frozenset(
         {
             C.MANAGE_MASTERS,
+            C.VIEW_PARTIES,
             C.VIEW_COST,
             C.VIEW_REPORTS,
             C.MANAGE_ACCOUNTS,
@@ -56,8 +58,8 @@ ROLE_CAPABILITIES: dict[str, frozenset[str]] = {
             C.CREATE_PURCHASES,
         }
     ),
-    Role.BILLING_STAFF: frozenset({C.CREATE_SALES, C.RECEIVE_PAYMENTS}),
-    Role.STORE_STAFF: frozenset({C.RECEIVE_PURCHASES, C.MANAGE_STOCK}),
+    Role.BILLING_STAFF: frozenset({C.CREATE_SALES, C.RECEIVE_PAYMENTS, C.VIEW_PARTIES}),
+    Role.STORE_STAFF: frozenset({C.RECEIVE_PURCHASES, C.MANAGE_STOCK, C.VIEW_PARTIES}),
     Role.DELIVERY: frozenset({C.OWN_DELIVERIES}),
 }
 
@@ -106,6 +108,7 @@ CanManageBusiness = _permission(C.MANAGE_BUSINESS)
 CanDeleteDrafts = _permission(C.DELETE_DRAFTS)
 CanCancelDocuments = _permission(C.CANCEL_DOCUMENTS)
 CanManageMasters = _permission(C.MANAGE_MASTERS)
+CanViewParties = _permission(C.VIEW_PARTIES)
 CanViewCost = _permission(C.VIEW_COST)
 CanViewReports = _permission(C.VIEW_REPORTS)
 CanManageAccounts = _permission(C.MANAGE_ACCOUNTS)

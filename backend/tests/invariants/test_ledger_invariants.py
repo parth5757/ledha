@@ -1,9 +1,9 @@
 """Ledger invariants, property-based (testing plan A3: I1 and I2).
 
 Hypothesis generates random sequences of operations on one business: balanced entries
-(1-4 transfers between 8 accounts), attempts at unbalanced entries, and reversals of
-random earlier entries (some already reversed, some reversals themselves). After every
-operation:
+(1-4 transfers between 8 accounts), attempts at unbalanced entries, reversals of
+random earlier entries (some already reversed, some reversals themselves), new parties
+with opening balances, and changes to those opening balances. After every operation:
 - I1: every entry balances (checked by ``check_ledger`` and by the database's
   commit-time trigger);
 - I2: the whole ledger balances.
@@ -27,6 +27,9 @@ from apps.ledger.integrity import check_ledger
 from apps.ledger.models import AccountType, JournalEntry, JournalLine
 from apps.ledger.reports import trial_balance
 from apps.ledger.services import Line
+from apps.numbering.services import financial_year_for
+from apps.parties import services as parties
+from apps.parties.models import BalanceType, PartyType
 from tests.conftest import run_commit_checks
 from tests.factories import make_account, make_business
 
@@ -42,6 +45,8 @@ transfers = st.lists(
     min_size=1,
     max_size=4,
 )
+openings = st.one_of(st.just(Decimal("0.00")), amounts)
+balance_types = st.sampled_from(BalanceType.values)
 operations = st.lists(
     st.one_of(
         st.tuples(st.just("post"), days, transfers),
@@ -52,6 +57,13 @@ operations = st.lists(
             st.decimals(min_value=Decimal("0.01"), max_value=Decimal("1000"), places=2),
         ),
         st.tuples(st.just("reverse"), st.integers(0, 100), st.integers(0, 60)),
+        st.tuples(
+            st.just("party"),
+            st.sampled_from(PartyType.values),
+            openings,
+            balance_types,
+        ),
+        st.tuples(st.just("reopen"), st.integers(0, 100), openings, balance_types),
     ),
     min_size=1,
     max_size=12,
@@ -77,6 +89,7 @@ class LedgerInvariantTests(TestCase):
     def make_books(self):
         business = make_business()
         services.ensure_system_accounts(business=business, user=None)
+        financial_year_for(business, FIRST_DAY)  # the first year: opening balances go here
         accounts = [
             services.system_account(business, key)
             for key in ("cash", "bank", "sales", "output_cgst", "capital")
@@ -95,6 +108,19 @@ class LedgerInvariantTests(TestCase):
         # What the books must contain: (account id, date, debit, credit) of every line.
         expected_lines: list[tuple] = []
         entries: list[JournalEntry] = []
+        party_list = []
+        equity = services.system_account(business, "opening_balance_equity")
+
+        def expect_opening(party, amount, balance_type, sign=1):
+            """Lines of an opening entry (sign=-1: of its reversal)."""
+            if not amount:
+                return
+            own, eq = party.ledger_account_id, equity.pk
+            debit_account, credit_account = (
+                (own, eq) if (balance_type == BalanceType.RECEIVABLE) == (sign == 1) else (eq, own)
+            )
+            expected_lines.append((debit_account, FIRST_DAY, amount, Decimal(0)))
+            expected_lines.append((credit_account, FIRST_DAY, Decimal(0), amount))
 
         for op in ops:
             if op[0] == "post":
@@ -120,6 +146,40 @@ class LedgerInvariantTests(TestCase):
                     )
                 self.assertEqual(
                     (JournalEntry.objects.count(), JournalLine.objects.count()), before
+                )
+
+            elif op[0] == "party":
+                _, party_type, amount, balance_type = op
+                party = parties.create_party(
+                    business=business,
+                    user=None,
+                    data={
+                        "type": party_type,
+                        "name": f"Party {len(party_list)}",
+                        "opening_balance": amount,
+                        "opening_balance_type": balance_type,
+                    },
+                )
+                party_list.append(party)
+                expect_opening(party, amount, balance_type)
+
+            elif op[0] == "reopen":
+                _, pick, amount, balance_type = op
+                if not party_list:
+                    continue
+                party = party_list[pick % len(party_list)]
+                old = (party.opening_balance, party.opening_balance_type)
+                party = parties.update_party(
+                    party,
+                    user=None,
+                    data={"opening_balance": amount, "opening_balance_type": balance_type},
+                )
+                party_list[pick % len(party_list)] = party
+                if old != (amount, balance_type):
+                    expect_opening(party, *old, sign=-1)
+                    expect_opening(party, amount, balance_type)
+                self.assertEqual(
+                    parties.balance_of(party), self.party_balance(party, expected_lines)
                 )
 
             else:
@@ -159,18 +219,27 @@ class LedgerInvariantTests(TestCase):
                 period_credit[account_id] += credit
 
         rows = {row.account.pk: row for row in report.rows}
-        for account in accounts:
-            row = rows[account.pk]
-            self.assertEqual(row.opening_debit - row.opening_credit, opening[account.pk])
-            self.assertEqual(row.period_debit, period_debit[account.pk])
-            self.assertEqual(row.period_credit, period_credit[account.pk])
+        account_ids = {account.pk for account in accounts} | {line[0] for line in expected_lines}
+        for account_id in account_ids:
+            row = rows[account_id]
+            self.assertEqual(row.opening_debit - row.opening_credit, opening[account_id])
+            self.assertEqual(row.period_debit, period_debit[account_id])
+            self.assertEqual(row.period_credit, period_credit[account_id])
             self.assertEqual(
                 row.closing_debit - row.closing_credit,
-                opening[account.pk] + period_debit[account.pk] - period_credit[account.pk],
+                opening[account_id] + period_debit[account_id] - period_credit[account_id],
             )
             # A balance sits on one side only.
             self.assertTrue(row.opening_debit == 0 or row.opening_credit == 0)
             self.assertTrue(row.closing_debit == 0 or row.closing_credit == 0)
+
+    @staticmethod
+    def party_balance(party, expected_lines) -> Decimal:
+        own = party.ledger_account_id
+        return sum(
+            (debit - credit for account, _day, debit, credit in expected_lines if account == own),
+            Decimal(0),
+        )
 
     @SETTINGS
     @given(transfer_list=transfers, day=days)

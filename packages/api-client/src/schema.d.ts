@@ -236,6 +236,77 @@ export interface paths {
         patch: operations["businesses_partial_update"];
         trace?: never;
     };
+    "/api/v1/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        get: operations["categories_list"];
+        put?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        post: operations["categories_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        get: operations["categories_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        delete: operations["categories_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        patch: operations["categories_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/categories/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hide the record from pickers. History keeps it. */
+        post: operations["categories_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make a deactivated record usable again. */
+        post: operations["categories_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health/": {
         parameters: {
             query?: never;
@@ -446,6 +517,312 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/parties/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Customers and vendors. Every role but delivery may read them; owner and
+         *     accountant change them; billing staff may also add customers at the counter.
+         */
+        get: operations["parties_list"];
+        put?: never;
+        /**
+         * @description Customers and vendors. Every role but delivery may read them; owner and
+         *     accountant change them; billing staff may also add customers at the counter.
+         */
+        post: operations["parties_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Customers and vendors. Every role but delivery may read them; owner and
+         *     accountant change them; billing staff may also add customers at the counter.
+         */
+        get: operations["parties_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Customers and vendors. Every role but delivery may read them; owner and
+         *     accountant change them; billing staff may also add customers at the counter.
+         */
+        delete: operations["parties_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Customers and vendors. Every role but delivery may read them; owner and
+         *     accountant change them; billing staff may also add customers at the counter.
+         */
+        patch: operations["parties_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/parties/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hide the record from pickers. History keeps it. */
+        post: operations["parties_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make a deactivated record usable again. */
+        post: operations["parties_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Validates every row first. Any error: 400 with every row's errors under error.fields (e.g. rows[5].sale_price) and nothing is imported. Otherwise everything is imported in one transaction (201). Dry run: 200, nothing kept. */
+        post: operations["parties_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/import-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An Excel template with the columns, an example row and a help sheet. */
+        get: operations["parties_import_template_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+         *
+         *     The viewset sets ``import_columns`` and ``import_sheet`` and implements
+         *     ``import_row(values)``, which creates one record through the module's services.
+         *     Both actions need ``import_permission_classes``.
+         */
+        get: operations["products_list"];
+        put?: never;
+        /**
+         * @description Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+         *
+         *     The viewset sets ``import_columns`` and ``import_sheet`` and implements
+         *     ``import_row(values)``, which creates one record through the module's services.
+         *     Both actions need ``import_permission_classes``.
+         */
+        post: operations["products_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+         *
+         *     The viewset sets ``import_columns`` and ``import_sheet`` and implements
+         *     ``import_row(values)``, which creates one record through the module's services.
+         *     Both actions need ``import_permission_classes``.
+         */
+        get: operations["products_retrieve"];
+        put?: never;
+        post?: never;
+        /**
+         * @description Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+         *
+         *     The viewset sets ``import_columns`` and ``import_sheet`` and implements
+         *     ``import_row(values)``, which creates one record through the module's services.
+         *     Both actions need ``import_permission_classes``.
+         */
+        delete: operations["products_destroy"];
+        options?: never;
+        head?: never;
+        /**
+         * @description Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+         *
+         *     The viewset sets ``import_columns`` and ``import_sheet`` and implements
+         *     ``import_row(values)``, which creates one record through the module's services.
+         *     Both actions need ``import_permission_classes``.
+         */
+        patch: operations["products_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/products/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hide the record from pickers. History keeps it. */
+        post: operations["products_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make a deactivated record usable again. */
+        post: operations["products_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/import/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Validates every row first. Any error: 400 with every row's errors under error.fields (e.g. rows[5].sale_price) and nothing is imported. Otherwise everything is imported in one transaction (201). Dry run: 200, nothing kept. */
+        post: operations["products_import_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/import-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description An Excel template with the columns, an example row and a help sheet. */
+        get: operations["products_import_template_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/states/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GST state codes. Inactive codes are listed too, for old documents. */
+        get: operations["reference_states_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/tax-rates/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GST rates that apply today (or on ``on``), or all of them. */
+        get: operations["reference_tax_rates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reference/uqc/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description GST unit quantity codes, for units of measure. */
+        get: operations["reference_uqc_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/trial-balance/": {
         parameters: {
             query?: never;
@@ -457,6 +834,165 @@ export interface paths {
         get: operations["report_trial_balance"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        get: operations["units_list"];
+        put?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        post: operations["units_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        get: operations["units_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        delete: operations["units_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Every member may read the catalog; owner and accountant change it. */
+        patch: operations["units_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/units/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hide the record from pickers. History keeps it. */
+        post: operations["units_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/units/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make a deactivated record usable again. */
+        post: operations["units_reactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouses/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Shops and godowns. Exactly one active warehouse is the default. */
+        get: operations["warehouses_list"];
+        put?: never;
+        /** @description Shops and godowns. Exactly one active warehouse is the default. */
+        post: operations["warehouses_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouses/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Shops and godowns. Exactly one active warehouse is the default. */
+        get: operations["warehouses_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Shops and godowns. Exactly one active warehouse is the default. */
+        delete: operations["warehouses_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Shops and godowns. Exactly one active warehouse is the default. */
+        patch: operations["warehouses_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/warehouses/{id}/deactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Hide the record from pickers. History keeps it. */
+        post: operations["warehouses_deactivate_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouses/{id}/make-default/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make this the default warehouse. */
+        post: operations["warehouses_make_default_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/warehouses/{id}/reactivate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Make a deactivated record usable again. */
+        post: operations["warehouses_reactivate_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -479,7 +1015,7 @@ export interface components {
             readonly id: string;
             readonly code: string;
             readonly name: string;
-            readonly type: components["schemas"]["TypeEnum"];
+            readonly type: components["schemas"]["AccountTypeEnum"];
             /** @description The side where this account's balance normally sits. */
             readonly normal_balance: string;
             readonly is_system: boolean;
@@ -487,6 +1023,15 @@ export interface components {
             readonly system_key: string;
             readonly is_active: boolean;
         };
+        /**
+         * @description * `asset` - Asset
+         *     * `liability` - Liability
+         *     * `equity` - Equity
+         *     * `income` - Income
+         *     * `expense` - Expense
+         * @enum {string}
+         */
+        AccountTypeEnum: "asset" | "liability" | "equity" | "income" | "expense";
         /** @description A business as one of its members sees it, with their own role in it. */
         Business: {
             /** Format: uuid */
@@ -539,6 +1084,7 @@ export interface components {
          *     * `delete_drafts` - Delete draft documents
          *     * `cancel_documents` - Cancel posted documents
          *     * `manage_masters` - Manage products, parties and tax rates
+         *     * `view_parties` - See customers and vendors
          *     * `view_cost` - See purchase cost and margin
          *     * `view_reports` - See reports and GST returns
          *     * `manage_accounts` - Journal, banking, loans, expenses and GST
@@ -553,7 +1099,34 @@ export interface components {
          *     * `own_deliveries` - Update deliveries assigned to me
          * @enum {string}
          */
-        CapabilitiesEnum: "manage_users" | "manage_business" | "delete_drafts" | "cancel_documents" | "manage_masters" | "view_cost" | "view_reports" | "manage_accounts" | "create_sales" | "receive_payments" | "make_payments" | "create_purchases" | "receive_purchases" | "manage_stock" | "manage_hr" | "manage_deliveries" | "own_deliveries";
+        CapabilitiesEnum: "manage_users" | "manage_business" | "delete_drafts" | "cancel_documents" | "manage_masters" | "view_parties" | "view_cost" | "view_reports" | "manage_accounts" | "create_sales" | "receive_payments" | "make_payments" | "create_purchases" | "receive_purchases" | "manage_stock" | "manage_hr" | "manage_deliveries" | "own_deliveries";
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        Category: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: uuid */
+            parent?: string | null;
+            readonly is_active: boolean;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        CategoryRequest: {
+            name: string;
+            /** Format: uuid */
+            parent?: string | null;
+        };
         ErrorDetail: {
             code: string;
             message: string;
@@ -575,6 +1148,23 @@ export interface components {
          * @enum {string}
          */
         HealthStatusEnum: "ok" | "error";
+        ImportResult: {
+            /** @description Records created (or that would be, dry run). */
+            created: number;
+            dry_run: boolean;
+        };
+        ImportUploadRequest: {
+            /**
+             * Format: binary
+             * @description An .xlsx file: header row, then one record per row.
+             */
+            file: string;
+            /**
+             * @description Check the whole file and report errors; import nothing.
+             * @default false
+             */
+            dry_run: boolean;
+        };
         /**
          * @description ModelSerializer whose related fields only accept the current business's rows.
          *
@@ -680,6 +1270,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `receivable` - They owe us
+         *     * `payable` - We owe them
+         * @enum {string}
+         */
+        OpeningBalanceTypeEnum: "receivable" | "payable";
         PaginatedAccountList: {
             /** @example 123 */
             count: number;
@@ -694,6 +1290,21 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Account"][];
+        };
+        PaginatedCategoryList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Category"][];
         };
         PaginatedInviteList: {
             /** @example 123 */
@@ -725,6 +1336,151 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["Membership"][];
         };
+        PaginatedPartyList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Party"][];
+        };
+        PaginatedProductList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Product"][];
+        };
+        PaginatedUnitList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Unit"][];
+        };
+        PaginatedWarehouseList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["Warehouse"][];
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        Party: {
+            /** Format: uuid */
+            readonly id: string;
+            type: components["schemas"]["PartyTypeEnum"];
+            name: string;
+            /** @description Empty if unregistered. */
+            gstin?: string;
+            pan?: string;
+            /** @description Default: the GSTIN's state, or the business's state. */
+            state_code?: string;
+            phone?: string;
+            email?: string;
+            billing_address?: string;
+            shipping_address?: string;
+            /** Format: decimal */
+            opening_balance?: string;
+            /**
+             * @description Default: payable for vendors, receivable otherwise.
+             *
+             *     * `receivable` - They owe us
+             *     * `payable` - We owe them
+             */
+            opening_balance_type?: components["schemas"]["OpeningBalanceTypeEnum"];
+            /**
+             * Format: decimal
+             * @description Empty = no limit.
+             */
+            credit_limit?: string | null;
+            /**
+             * Format: decimal
+             * @description From the ledger. Positive: they owe us. Negative: we owe them.
+             */
+            readonly balance: string;
+            /** Format: uuid */
+            readonly ledger_account: string;
+            readonly is_active: boolean;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        PartyRequest: {
+            type: components["schemas"]["PartyTypeEnum"];
+            name: string;
+            /** @description Empty if unregistered. */
+            gstin?: string;
+            pan?: string;
+            /** @description Default: the GSTIN's state, or the business's state. */
+            state_code?: string;
+            phone?: string;
+            email?: string;
+            billing_address?: string;
+            shipping_address?: string;
+            /** Format: decimal */
+            opening_balance?: string;
+            /**
+             * @description Default: payable for vendors, receivable otherwise.
+             *
+             *     * `receivable` - They owe us
+             *     * `payable` - We owe them
+             */
+            opening_balance_type?: components["schemas"]["OpeningBalanceTypeEnum"];
+            /**
+             * Format: decimal
+             * @description Empty = no limit.
+             */
+            credit_limit?: string | null;
+        };
+        /**
+         * @description * `customer` - Customer
+         *     * `vendor` - Vendor
+         *     * `both` - Customer and vendor
+         * @enum {string}
+         */
+        PartyTypeEnum: "customer" | "vendor" | "both";
         PasswordChangeRequest: {
             current_password: string;
             new_password: string;
@@ -760,14 +1516,191 @@ export interface components {
          *     as a random id, so the response does not reveal that the object exists.
          *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
          */
+        PatchedCategoryRequest: {
+            name?: string;
+            /** Format: uuid */
+            parent?: string | null;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
         PatchedMembershipRequest: {
             role?: components["schemas"]["RoleEnum"];
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        PatchedPartyRequest: {
+            type?: components["schemas"]["PartyTypeEnum"];
+            name?: string;
+            /** @description Empty if unregistered. */
+            gstin?: string;
+            pan?: string;
+            /** @description Default: the GSTIN's state, or the business's state. */
+            state_code?: string;
+            phone?: string;
+            email?: string;
+            billing_address?: string;
+            shipping_address?: string;
+            /** Format: decimal */
+            opening_balance?: string;
+            /**
+             * @description Default: payable for vendors, receivable otherwise.
+             *
+             *     * `receivable` - They owe us
+             *     * `payable` - We owe them
+             */
+            opening_balance_type?: components["schemas"]["OpeningBalanceTypeEnum"];
+            /**
+             * Format: decimal
+             * @description Empty = no limit.
+             */
+            credit_limit?: string | null;
+        };
+        /** @description purchase_price is left out of responses for roles that may not see cost (2.2.4). */
+        PatchedProductRequest: {
+            name?: string;
+            sku?: string;
+            barcode?: string;
+            /** Format: uuid */
+            category?: string | null;
+            /** Format: uuid */
+            unit?: string;
+            /** @description HSN, or SAC for services. */
+            hsn_code?: string;
+            tax_rate?: number;
+            /** Format: decimal */
+            sale_price?: string;
+            /**
+             * Format: decimal
+             * @description Missing in responses for roles that may not see cost.
+             */
+            purchase_price?: string;
+            /**
+             * Format: decimal
+             * @description Maximum retail price, including tax.
+             */
+            mrp?: string | null;
+            /** @description Default: the business setting tax_inclusive_default. */
+            price_includes_tax?: boolean;
+            /**
+             * Format: decimal
+             * @description Low-stock alert level.
+             */
+            min_stock?: string;
+            /** @description Services have no stock. */
+            is_service?: boolean;
         };
         PatchedProfileUpdateRequest: {
             full_name?: string;
             email?: string;
             phone?: string;
             language?: components["schemas"]["LanguageEnum"];
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        PatchedUnitRequest: {
+            name?: string;
+            symbol?: string;
+            uqc?: string;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        PatchedWarehouseRequest: {
+            name?: string;
+            address?: string;
+        };
+        /** @description purchase_price is left out of responses for roles that may not see cost (2.2.4). */
+        Product: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            sku?: string;
+            barcode?: string;
+            /** Format: uuid */
+            category?: string | null;
+            readonly category_name: string | null;
+            /** Format: uuid */
+            unit: string;
+            readonly unit_symbol: string;
+            /** @description HSN, or SAC for services. */
+            hsn_code?: string;
+            tax_rate: number;
+            readonly tax_rate_label: string;
+            /** Format: decimal */
+            sale_price?: string;
+            /**
+             * Format: decimal
+             * @description Missing in responses for roles that may not see cost.
+             */
+            purchase_price?: string;
+            /**
+             * Format: decimal
+             * @description Maximum retail price, including tax.
+             */
+            mrp?: string | null;
+            /** @description Default: the business setting tax_inclusive_default. */
+            price_includes_tax?: boolean;
+            /**
+             * Format: decimal
+             * @description Low-stock alert level.
+             */
+            min_stock?: string;
+            /** @description Services have no stock. */
+            is_service?: boolean;
+            readonly is_active: boolean;
+        };
+        /** @description purchase_price is left out of responses for roles that may not see cost (2.2.4). */
+        ProductRequest: {
+            name: string;
+            sku?: string;
+            barcode?: string;
+            /** Format: uuid */
+            category?: string | null;
+            /** Format: uuid */
+            unit: string;
+            /** @description HSN, or SAC for services. */
+            hsn_code?: string;
+            tax_rate: number;
+            /** Format: decimal */
+            sale_price?: string;
+            /**
+             * Format: decimal
+             * @description Missing in responses for roles that may not see cost.
+             */
+            purchase_price?: string;
+            /**
+             * Format: decimal
+             * @description Maximum retail price, including tax.
+             */
+            mrp?: string | null;
+            /** @description Default: the business setting tax_inclusive_default. */
+            price_includes_tax?: boolean;
+            /**
+             * Format: decimal
+             * @description Low-stock alert level.
+             */
+            min_stock?: string;
+            /** @description Services have no stock. */
+            is_service?: boolean;
         };
         RefreshRequest: {
             refresh: string;
@@ -796,6 +1729,50 @@ export interface components {
             refresh: string;
             user: components["schemas"]["User"];
         };
+        State: {
+            code: string;
+            name: string;
+            kind: components["schemas"]["StateKindEnum"];
+            /** @description Inactive codes are kept for old documents only. */
+            is_active?: boolean;
+        };
+        /**
+         * @description * `state` - State
+         *     * `union_territory` - Union territory
+         *     * `other_territory` - Other territory
+         *     * `foreign` - Outside India
+         * @enum {string}
+         */
+        StateKindEnum: "state" | "union_territory" | "other_territory" | "foreign";
+        TaxRate: {
+            readonly id: number;
+            /** @default taxable */
+            kind: components["schemas"]["TaxRateKindEnum"];
+            /** Format: decimal */
+            rate: string;
+            /**
+             * Format: decimal
+             * @default 0.00
+             */
+            cess_rate: string;
+            /** @description e.g. "GST 18%" or "Exempt". */
+            readonly label: string;
+            /** Format: date */
+            effective_from: string;
+            /**
+             * Format: date
+             * @description Last day; empty = open.
+             */
+            effective_to?: string | null;
+        };
+        /**
+         * @description * `taxable` - Taxable
+         *     * `nil_rated` - Nil rated
+         *     * `exempt` - Exempt
+         *     * `non_gst` - Non-GST
+         * @enum {string}
+         */
+        TaxRateKindEnum: "taxable" | "nil_rated" | "exempt" | "non_gst";
         TokenPair: {
             access: string;
             refresh: string;
@@ -827,18 +1804,40 @@ export interface components {
             account_id: string;
             code: string;
             name: string;
-            type: components["schemas"]["TypeEnum"];
+            type: components["schemas"]["AccountTypeEnum"];
             system_key: string;
         };
         /**
-         * @description * `asset` - Asset
-         *     * `liability` - Liability
-         *     * `equity` - Equity
-         *     * `income` - Income
-         *     * `expense` - Expense
-         * @enum {string}
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
          */
-        TypeEnum: "asset" | "liability" | "equity" | "income" | "expense";
+        Unit: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            symbol: string;
+            uqc: string;
+            readonly is_active: boolean;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        UnitRequest: {
+            name: string;
+            symbol: string;
+            uqc: string;
+        };
+        Uqc: {
+            code: string;
+            description: string;
+        };
         User: {
             /** Format: uuid */
             readonly id: string;
@@ -856,6 +1855,32 @@ export interface components {
             readonly language: components["schemas"]["LanguageEnum"];
             /** Format: date-time */
             readonly date_joined: string;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        Warehouse: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            address?: string;
+            readonly is_default: boolean;
+            readonly is_active: boolean;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        WarehouseRequest: {
+            name: string;
+            address?: string;
         };
         _Amounts: {
             /** Format: decimal */
@@ -1721,6 +2746,531 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                parent?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCategoryList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this category. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this category. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this category. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedCategoryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this category. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    categories_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this category. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Category"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
             };
             404: {
                 headers: {
@@ -2634,6 +4184,1478 @@ export interface operations {
             };
         };
     };
+    parties_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Name (fuzzy, typos allowed), or exact GSTIN or phone. Best matches first. */
+                search?: string;
+                state_code?: string;
+                /**
+                 * @description * `customer` - Customer
+                 *     * `vendor` - Vendor
+                 *     * `both` - Customer and vendor
+                 */
+                type?: "both" | "customer" | "vendor";
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPartyList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Party"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this party. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Party"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this party. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this party. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPartyRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Party"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this party. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Party"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this party. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Party"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_import_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    parties_import_template_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                is_active?: boolean;
+                is_service?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Name (fuzzy, typos allowed), or exact SKU or barcode. Best matches first. */
+                search?: string;
+                unit?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProductList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProductRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_import_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    products_import_template_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reference_states_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["State"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reference_tax_rates_list: {
+        parameters: {
+            query?: {
+                /** @description Every rate, including those no longer (or not yet) in effect. */
+                all?: boolean;
+                /** @description Only rates that apply on this date. Default: today (India). */
+                on?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaxRate"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reference_uqc_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Uqc"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     report_trial_balance: {
         parameters: {
             query?: {
@@ -2678,6 +5700,1137 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedUnitList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this unit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this unit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this unit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUnitRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this unit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    units_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this unit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Unit"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_list: {
+        parameters: {
+            query?: {
+                is_active?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedWarehouseList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarehouseRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_destroy: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedWarehouseRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_deactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_make_default_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    warehouses_reactivate_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this warehouse. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Warehouse"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

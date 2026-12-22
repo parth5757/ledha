@@ -173,3 +173,15 @@ def test_reversal_link_needs_the_flag(business, cash, sales):
         raw_line(entry, sales, debit="100")
 
     assert "journal_entry_reversal_link" in str(refused(write))
+
+
+def test_line_cannot_carry_another_business_party(business, cash):
+    from tests.factories import make_party
+
+    foreign_party = make_party(make_business())
+
+    def write():
+        entry = raw_entry(business)
+        raw_line(entry, cash, debit="1", party=foreign_party)
+
+    assert "does not match its party" in str(refused(write))

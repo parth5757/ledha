@@ -10,6 +10,10 @@ api_v1_patterns = [
     path("", include("apps.accounts.urls")),
     path("", include("apps.tenancy.urls")),
     path("", include("apps.ledger.urls")),
+    path("", include("apps.reference.urls")),
+    path("", include("apps.catalog.urls")),
+    path("", include("apps.parties.urls")),
+    path("", include("apps.inventory.urls")),
 ]
 
 urlpatterns = [

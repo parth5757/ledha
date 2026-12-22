@@ -56,6 +56,43 @@ EXPECTED: dict[tuple[str, str], frozenset[str]] = {
     ("report-trial-balance", "get"): BOOKS,
 }
 
+# Masters (2.2.4: accountant "can edit masters"; staff only read them: billing staff
+# pick products, store staff need products and warehouses).
+MASTERS = frozenset({Role.OWNER, Role.ACCOUNTANT})
+for _basename in ("category", "unit", "product", "warehouse"):
+    EXPECTED.update(
+        {
+            (f"{_basename}-list", "get"): ALL,
+            (f"{_basename}-detail", "get"): ALL,
+            (f"{_basename}-list", "post"): MASTERS,
+            (f"{_basename}-detail", "patch"): MASTERS,
+            (f"{_basename}-detail", "delete"): MASTERS,
+            (f"{_basename}-deactivate", "post"): MASTERS,
+            (f"{_basename}-reactivate", "post"): MASTERS,
+        }
+    )
+EXPECTED[("warehouse-make-default", "post")] = MASTERS
+
+# Parties: everyone but delivery reads them; billing staff may add customers at the
+# counter (Task 5 decision); only owner and accountant edit, delete or deactivate.
+NOT_DELIVERY = ALL - {Role.DELIVERY}
+EXPECTED.update(
+    {
+        ("party-list", "get"): NOT_DELIVERY,
+        ("party-detail", "get"): NOT_DELIVERY,
+        ("party-list", "post"): MASTERS | {Role.BILLING_STAFF},
+        ("party-detail", "patch"): MASTERS,
+        ("party-detail", "delete"): MASTERS,
+        ("party-deactivate", "post"): MASTERS,
+        ("party-reactivate", "post"): MASTERS,
+    }
+)
+
+# Excel import and its template: owner and accountant (they edit masters).
+for _basename in ("product", "party"):
+    EXPECTED[(f"{_basename}-import-file", "post")] = MASTERS
+    EXPECTED[(f"{_basename}-import-template", "get")] = MASTERS
+
 TENANT_ENDPOINTS = [e for e in discover() if e.is_tenant or e.is_report]
 CASES = [
     (endpoint, method, role)

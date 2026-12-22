@@ -16,6 +16,7 @@ dependencies = [
     "django-filter>=24.3,<26",
     "djangorestframework-simplejwt>=5.4,<6",
     "argon2-cffi>=23.1,<26",
+    "openpyxl>=3.1,<4",
 ]
 
 [project.optional-dependencies]

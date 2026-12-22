@@ -17,6 +17,7 @@ import json
 from datetime import timedelta
 
 from django.conf import settings
+from django.core.files.uploadedfile import UploadedFile
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -61,9 +62,22 @@ def ttl() -> timedelta:
     return timedelta(hours=settings.IDEMPOTENCY_TTL_HOURS)
 
 
+class _Encoder(DjangoJSONEncoder):
+    """Uploaded files (Excel imports) are fingerprinted by their content."""
+
+    def default(self, o):
+        if isinstance(o, UploadedFile):
+            digest = hashlib.sha256()
+            for chunk in o.chunks():
+                digest.update(chunk)
+            o.seek(0)
+            return {"file_sha256": digest.hexdigest()}
+        return super().default(o)
+
+
 def to_json(data) -> object:
-    """Plain JSON copy (Decimals and UUIDs become strings)."""
-    return json.loads(json.dumps(data, cls=DjangoJSONEncoder))
+    """Plain JSON copy (Decimals and UUIDs become strings, files their hash)."""
+    return json.loads(json.dumps(data, cls=_Encoder))
 
 
 def fingerprint(*, method: str, path: str, user_id, data) -> str:

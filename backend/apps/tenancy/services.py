@@ -36,6 +36,7 @@ from apps.core.validators import (
 from apps.inventory.services import create_default_warehouse
 from apps.numbering import services as numbering
 from apps.numbering.models import DEFAULT_PREFIXES, DocType
+from apps.reference.services import check_state_code
 
 from . import setup
 from .models import Business, Invite, InviteStatus, Membership, Role
@@ -94,7 +95,7 @@ def _clean_business(data: dict, *, current: Business | None = None) -> dict:
     clean("email", normalize_email)
     if "state_code" in data or current is None:
         try:
-            data["state_code"] = validate_state_code(data.get("state_code", ""))
+            data["state_code"] = check_state_code(validate_state_code(data.get("state_code", "")))
         except ValidationError as exc:
             errors["state_code"] = exc.messages
     if errors:
@@ -130,7 +131,7 @@ def create_business(*, user, invoice_prefix: str | None = None, **fields) -> Bus
     """Create a business and everything it needs to start billing, all or nothing:
 
     the business, the user as owner, the current financial year, the default warehouse,
-    a number series per document type, and the chart of accounts.
+    a number series per document type, the chart of accounts and the default units.
     """
     data = _clean_business(fields)
     business = Business.objects.create(**data)
@@ -180,6 +181,7 @@ def create_business(*, user, invoice_prefix: str | None = None, **fields) -> Bus
             raise _invoice_prefix_error(exc) from None
 
     setup.create_chart_of_accounts(business=business, user=user)
+    setup.create_default_units(business=business, user=user)
     return business
 
 

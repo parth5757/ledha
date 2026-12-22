@@ -768,6 +768,512 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/categories/:
+    get:
+      operationId: categories_list
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: parent
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCategoryList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: categories_create
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/categories/{id}/:
+    get:
+      operationId: categories_retrieve
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this category.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: categories_partial_update
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this category.
+        required: true
+      tags:
+      - categories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCategoryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: categories_destroy
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this category.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/categories/{id}/deactivate/:
+    post:
+      operationId: categories_deactivate_create
+      description: Hide the record from pickers. History keeps it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this category.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/categories/{id}/reactivate/:
+    post:
+      operationId: categories_reactivate_create
+      description: Make a deactivated record usable again.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this category.
+        required: true
+      tags:
+      - categories
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/health/:
     get:
       operationId: health_check
@@ -1599,6 +2105,1453 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/parties/:
+    get:
+      operationId: parties_list
+      description: |-
+        Customers and vendors. Every role but delivery may read them; owner and
+        accountant change them; billing staff may also add customers at the counter.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Name (fuzzy, typos allowed), or exact GSTIN or phone. Best matches
+          first.
+      - in: query
+        name: state_code
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - both
+          - customer
+          - vendor
+        description: |-
+          * `customer` - Customer
+          * `vendor` - Vendor
+          * `both` - Customer and vendor
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPartyList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: parties_create
+      description: |-
+        Customers and vendors. Every role but delivery may read them; owner and
+        accountant change them; billing staff may also add customers at the counter.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - parties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PartyRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/parties/{id}/:
+    get:
+      operationId: parties_retrieve
+      description: |-
+        Customers and vendors. Every role but delivery may read them; owner and
+        accountant change them; billing staff may also add customers at the counter.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this party.
+        required: true
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: parties_partial_update
+      description: |-
+        Customers and vendors. Every role but delivery may read them; owner and
+        accountant change them; billing staff may also add customers at the counter.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this party.
+        required: true
+      tags:
+      - parties
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPartyRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: parties_destroy
+      description: |-
+        Customers and vendors. Every role but delivery may read them; owner and
+        accountant change them; billing staff may also add customers at the counter.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this party.
+        required: true
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/parties/{id}/deactivate/:
+    post:
+      operationId: parties_deactivate_create
+      description: Hide the record from pickers. History keeps it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this party.
+        required: true
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/parties/{id}/reactivate/:
+    post:
+      operationId: parties_reactivate_create
+      description: Make a deactivated record usable again.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this party.
+        required: true
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Party'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/parties/import/:
+    post:
+      operationId: parties_import_create
+      description: 'Validates every row first. Any error: 400 with every row''s errors
+        under error.fields (e.g. rows[5].sale_price) and nothing is imported. Otherwise
+        everything is imported in one transaction (201). Dry run: 200, nothing kept.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - parties
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/parties/import-template/:
+    get:
+      operationId: parties_import_template_retrieve
+      description: An Excel template with the columns, an example row and a help sheet.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - parties
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/:
+    get:
+      operationId: products_list
+      description: |-
+        Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+        The viewset sets ``import_columns`` and ``import_sheet`` and implements
+        ``import_row(values)``, which creates one record through the module's services.
+        Both actions need ``import_permission_classes``.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - in: query
+        name: is_service
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Name (fuzzy, typos allowed), or exact SKU or barcode. Best matches
+          first.
+      - in: query
+        name: unit
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: products_create
+      description: |-
+        Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+        The viewset sets ``import_columns`` and ``import_sheet`` and implements
+        ``import_row(values)``, which creates one record through the module's services.
+        Both actions need ``import_permission_classes``.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/{id}/:
+    get:
+      operationId: products_retrieve
+      description: |-
+        Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+        The viewset sets ``import_columns`` and ``import_sheet`` and implements
+        ``import_row(values)``, which creates one record through the module's services.
+        Both actions need ``import_permission_classes``.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: products_partial_update
+      description: |-
+        Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+        The viewset sets ``import_columns`` and ``import_sheet`` and implements
+        ``import_row(values)``, which creates one record through the module's services.
+        Both actions need ``import_permission_classes``.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: products_destroy
+      description: |-
+        Adds ``POST <list>/import/`` and ``GET <list>/import-template/`` (3.4.2).
+
+        The viewset sets ``import_columns`` and ``import_sheet`` and implements
+        ``import_row(values)``, which creates one record through the module's services.
+        Both actions need ``import_permission_classes``.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/{id}/deactivate/:
+    post:
+      operationId: products_deactivate_create
+      description: Hide the record from pickers. History keeps it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/{id}/reactivate/:
+    post:
+      operationId: products_reactivate_create
+      description: Make a deactivated record usable again.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import/:
+    post:
+      operationId: products_import_create
+      description: 'Validates every row first. Any error: 400 with every row''s errors
+        under error.fields (e.g. rows[5].sale_price) and nothing is imported. Otherwise
+        everything is imported in one transaction (201). Dry run: 200, nothing kept.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportResult'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/products/import-template/:
+    get:
+      operationId: products_import_template_retrieve
+      description: An Excel template with the columns, an example row and a help sheet.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - products
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reference/states/:
+    get:
+      operationId: reference_states_list
+      description: GST state codes. Inactive codes are listed too, for old documents.
+      tags:
+      - reference
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/State'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reference/tax-rates/:
+    get:
+      operationId: reference_tax_rates_list
+      description: GST rates that apply today (or on ``on``), or all of them.
+      parameters:
+      - in: query
+        name: all
+        schema:
+          type: boolean
+          default: false
+        description: Every rate, including those no longer (or not yet) in effect.
+      - in: query
+        name: 'on'
+        schema:
+          type: string
+          format: date
+        description: 'Only rates that apply on this date. Default: today (India).'
+      tags:
+      - reference
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TaxRate'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/reference/uqc/:
+    get:
+      operationId: reference_uqc_list
+      description: GST unit quantity codes, for units of measure.
+      tags:
+      - reference
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Uqc'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/reports/trial-balance/:
     get:
       operationId: report_trial_balance
@@ -1666,6 +3619,1083 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/units/:
+    get:
+      operationId: units_list
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - units
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUnitList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: units_create
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - units
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/units/{id}/:
+    get:
+      operationId: units_retrieve
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit.
+        required: true
+      tags:
+      - units
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: units_partial_update
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit.
+        required: true
+      tags:
+      - units
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUnitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: units_destroy
+      description: Every member may read the catalog; owner and accountant change
+        it.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit.
+        required: true
+      tags:
+      - units
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/units/{id}/deactivate/:
+    post:
+      operationId: units_deactivate_create
+      description: Hide the record from pickers. History keeps it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit.
+        required: true
+      tags:
+      - units
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/units/{id}/reactivate/:
+    post:
+      operationId: units_reactivate_create
+      description: Make a deactivated record usable again.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this unit.
+        required: true
+      tags:
+      - units
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Unit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/:
+    get:
+      operationId: warehouses_list
+      description: Shops and godowns. Exactly one active warehouse is the default.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedWarehouseList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: warehouses_create
+      description: Shops and godowns. Exactly one active warehouse is the default.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WarehouseRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/{id}/:
+    get:
+      operationId: warehouses_retrieve
+      description: Shops and godowns. Exactly one active warehouse is the default.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    patch:
+      operationId: warehouses_partial_update
+      description: Shops and godowns. Exactly one active warehouse is the default.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWarehouseRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    delete:
+      operationId: warehouses_destroy
+      description: Shops and godowns. Exactly one active warehouse is the default.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/{id}/deactivate/:
+    post:
+      operationId: warehouses_deactivate_create
+      description: Hide the record from pickers. History keeps it.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/{id}/make-default/:
+    post:
+      operationId: warehouses_make_default_create
+      description: Make this the default warehouse.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/warehouses/{id}/reactivate/:
+    post:
+      operationId: warehouses_reactivate_create
+      description: Make a deactivated record usable again.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this warehouse.
+        required: true
+      tags:
+      - warehouses
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Warehouse'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
 components:
   schemas:
     Account:
@@ -1689,7 +4719,7 @@ components:
           readOnly: true
         type:
           allOf:
-          - $ref: '#/components/schemas/TypeEnum'
+          - $ref: '#/components/schemas/AccountTypeEnum'
           readOnly: true
         normal_balance:
           type: string
@@ -1714,6 +4744,20 @@ components:
       - normal_balance
       - system_key
       - type
+    AccountTypeEnum:
+      enum:
+      - asset
+      - liability
+      - equity
+      - income
+      - expense
+      type: string
+      description: |-
+        * `asset` - Asset
+        * `liability` - Liability
+        * `equity` - Equity
+        * `income` - Income
+        * `expense` - Expense
     Business:
       type: object
       description: A business as one of its members sees it, with their own role in
@@ -1861,6 +4905,7 @@ components:
       - delete_drafts
       - cancel_documents
       - manage_masters
+      - view_parties
       - view_cost
       - view_reports
       - manage_accounts
@@ -1880,6 +4925,7 @@ components:
         * `delete_drafts` - Delete draft documents
         * `cancel_documents` - Cancel posted documents
         * `manage_masters` - Manage products, parties and tax rates
+        * `view_parties` - See customers and vendors
         * `view_cost` - See purchase cost and margin
         * `view_reports` - See reports and GST returns
         * `manage_accounts` - Journal, banking, loans, expenses and GST
@@ -1892,6 +4938,52 @@ components:
         * `manage_hr` - Employees, attendance and salaries
         * `manage_deliveries` - Assign and track all deliveries
         * `own_deliveries` - Update deliveries assigned to me
+    Category:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_active
+      - name
+    CategoryRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        parent:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - name
     ErrorDetail:
       type: object
       properties:
@@ -1937,6 +5029,30 @@ components:
       description: |-
         * `ok` - ok
         * `error` - error
+    ImportResult:
+      type: object
+      properties:
+        created:
+          type: integer
+          description: Records created (or that would be, dry run).
+        dry_run:
+          type: boolean
+      required:
+      - created
+      - dry_run
+    ImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'An .xlsx file: header row, then one record per row.'
+        dry_run:
+          type: boolean
+          default: false
+          description: Check the whole file and report errors; import nothing.
+      required:
+      - file
     Invite:
       type: object
       description: |-
@@ -2174,6 +5290,14 @@ components:
       - is_active
       - role
       - user
+    OpeningBalanceTypeEnum:
+      enum:
+      - receivable
+      - payable
+      type: string
+      description: |-
+        * `receivable` - They owe us
+        * `payable` - We owe them
     PaginatedAccountList:
       type: object
       required:
@@ -2197,6 +5321,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Account'
+    PaginatedCategoryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
     PaginatedInviteList:
       type: object
       required:
@@ -2243,6 +5390,251 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Membership'
+    PaginatedPartyList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Party'
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedUnitList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Unit'
+    PaginatedWarehouseList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warehouse'
+    Party:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        name:
+          type: string
+          maxLength: 150
+        gstin:
+          type: string
+          description: Empty if unregistered.
+          maxLength: 15
+        pan:
+          type: string
+          maxLength: 10
+        state_code:
+          type: string
+          description: 'Default: the GSTIN''s state, or the business''s state.'
+          maxLength: 2
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+        shipping_address:
+          type: string
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        opening_balance_type:
+          allOf:
+          - $ref: '#/components/schemas/OpeningBalanceTypeEnum'
+          description: |-
+            Default: payable for vendors, receivable otherwise.
+
+            * `receivable` - They owe us
+            * `payable` - We owe them
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Empty = no limit.
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,16}(?:\.\d{0,2})?$
+          readOnly: true
+          description: 'From the ledger. Positive: they owe us. Negative: we owe them.'
+        ledger_account:
+          type: string
+          format: uuid
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - balance
+      - id
+      - is_active
+      - ledger_account
+      - name
+      - type
+    PartyRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        gstin:
+          type: string
+          description: Empty if unregistered.
+          maxLength: 15
+        pan:
+          type: string
+          maxLength: 10
+        state_code:
+          type: string
+          minLength: 1
+          description: 'Default: the GSTIN''s state, or the business''s state.'
+          maxLength: 2
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+        shipping_address:
+          type: string
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        opening_balance_type:
+          allOf:
+          - $ref: '#/components/schemas/OpeningBalanceTypeEnum'
+          description: |-
+            Default: payable for vendors, receivable otherwise.
+
+            * `receivable` - They owe us
+            * `payable` - We owe them
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Empty = no limit.
+      required:
+      - name
+      - type
+    PartyTypeEnum:
+      enum:
+      - customer
+      - vendor
+      - both
+      type: string
+      description: |-
+        * `customer` - Customer
+        * `vendor` - Vendor
+        * `both` - Customer and vendor
     PasswordChangeRequest:
       type: object
       properties:
@@ -2328,6 +5720,23 @@ components:
           type: boolean
         composition_scheme:
           type: boolean
+    PatchedCategoryRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        parent:
+          type: string
+          format: uuid
+          nullable: true
     PatchedMembershipRequest:
       type: object
       description: |-
@@ -2339,6 +5748,119 @@ components:
       properties:
         role:
           $ref: '#/components/schemas/RoleEnum'
+    PatchedPartyRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        type:
+          $ref: '#/components/schemas/PartyTypeEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        gstin:
+          type: string
+          description: Empty if unregistered.
+          maxLength: 15
+        pan:
+          type: string
+          maxLength: 10
+        state_code:
+          type: string
+          minLength: 1
+          description: 'Default: the GSTIN''s state, or the business''s state.'
+          maxLength: 2
+        phone:
+          type: string
+          maxLength: 20
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        billing_address:
+          type: string
+        shipping_address:
+          type: string
+        opening_balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        opening_balance_type:
+          allOf:
+          - $ref: '#/components/schemas/OpeningBalanceTypeEnum'
+          description: |-
+            Default: payable for vendors, receivable otherwise.
+
+            * `receivable` - They owe us
+            * `payable` - We owe them
+        credit_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Empty = no limit.
+    PatchedProductRequest:
+      type: object
+      description: purchase_price is left out of responses for roles that may not
+        see cost (2.2.4).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        sku:
+          type: string
+          maxLength: 50
+        barcode:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        unit:
+          type: string
+          format: uuid
+        hsn_code:
+          type: string
+          description: HSN, or SAC for services.
+          maxLength: 8
+        tax_rate:
+          type: integer
+        sale_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        purchase_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Missing in responses for roles that may not see cost.
+        mrp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum retail price, including tax.
+        price_includes_tax:
+          type: boolean
+          description: 'Default: the business setting tax_inclusive_default.'
+        min_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          description: Low-stock alert level.
+        is_service:
+          type: boolean
+          description: Services have no stock.
     PatchedProfileUpdateRequest:
       type: object
       properties:
@@ -2356,6 +5878,178 @@ components:
           maxLength: 20
         language:
           $ref: '#/components/schemas/LanguageEnum'
+    PatchedUnitRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        symbol:
+          type: string
+          minLength: 1
+          maxLength: 20
+        uqc:
+          type: string
+          minLength: 1
+    PatchedWarehouseRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        address:
+          type: string
+    Product:
+      type: object
+      description: purchase_price is left out of responses for roles that may not
+        see cost (2.2.4).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        sku:
+          type: string
+          maxLength: 50
+        barcode:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        category_name:
+          type: string
+          readOnly: true
+          nullable: true
+        unit:
+          type: string
+          format: uuid
+        unit_symbol:
+          type: string
+          readOnly: true
+        hsn_code:
+          type: string
+          description: HSN, or SAC for services.
+          maxLength: 8
+        tax_rate:
+          type: integer
+        tax_rate_label:
+          type: string
+          readOnly: true
+        sale_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        purchase_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Missing in responses for roles that may not see cost.
+        mrp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum retail price, including tax.
+        price_includes_tax:
+          type: boolean
+          description: 'Default: the business setting tax_inclusive_default.'
+        min_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          description: Low-stock alert level.
+        is_service:
+          type: boolean
+          description: Services have no stock.
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - category_name
+      - id
+      - is_active
+      - name
+      - tax_rate
+      - tax_rate_label
+      - unit
+      - unit_symbol
+    ProductRequest:
+      type: object
+      description: purchase_price is left out of responses for roles that may not
+        see cost (2.2.4).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        sku:
+          type: string
+          maxLength: 50
+        barcode:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          format: uuid
+          nullable: true
+        unit:
+          type: string
+          format: uuid
+        hsn_code:
+          type: string
+          description: HSN, or SAC for services.
+          maxLength: 8
+        tax_rate:
+          type: integer
+        sale_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        purchase_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Missing in responses for roles that may not see cost.
+        mrp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum retail price, including tax.
+        price_includes_tax:
+          type: boolean
+          description: 'Default: the business setting tax_inclusive_default.'
+        min_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          description: Low-stock alert level.
+        is_service:
+          type: boolean
+          description: Services have no stock.
+      required:
+      - name
+      - tax_rate
+      - unit
     RefreshRequest:
       type: object
       properties:
@@ -2422,6 +6116,84 @@ components:
       - access
       - refresh
       - user
+    State:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 2
+        name:
+          type: string
+          maxLength: 100
+        kind:
+          $ref: '#/components/schemas/StateKindEnum'
+        is_active:
+          type: boolean
+          description: Inactive codes are kept for old documents only.
+      required:
+      - code
+      - kind
+      - name
+    StateKindEnum:
+      enum:
+      - state
+      - union_territory
+      - other_territory
+      - foreign
+      type: string
+      description: |-
+        * `state` - State
+        * `union_territory` - Union territory
+        * `other_territory` - Other territory
+        * `foreign` - Outside India
+    TaxRate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/TaxRateKindEnum'
+          default: taxable
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        cess_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          default: '0.00'
+        label:
+          type: string
+          readOnly: true
+          description: e.g. "GST 18%" or "Exempt".
+        effective_from:
+          type: string
+          format: date
+        effective_to:
+          type: string
+          format: date
+          nullable: true
+          description: Last day; empty = open.
+      required:
+      - effective_from
+      - id
+      - label
+      - rate
+    TaxRateKindEnum:
+      enum:
+      - taxable
+      - nil_rated
+      - exempt
+      - non_gst
+      type: string
+      description: |-
+        * `taxable` - Taxable
+        * `nil_rated` - Nil rated
+        * `exempt` - Exempt
+        * `non_gst` - Non-GST
     TokenPair:
       type: object
       properties:
@@ -2491,7 +6263,7 @@ components:
         name:
           type: string
         type:
-          $ref: '#/components/schemas/TypeEnum'
+          $ref: '#/components/schemas/AccountTypeEnum'
         system_key:
           type: string
       required:
@@ -2506,20 +6278,72 @@ components:
       - period_debit
       - system_key
       - type
-    TypeEnum:
-      enum:
-      - asset
-      - liability
-      - equity
-      - income
-      - expense
-      type: string
+    Unit:
+      type: object
       description: |-
-        * `asset` - Asset
-        * `liability` - Liability
-        * `equity` - Equity
-        * `income` - Income
-        * `expense` - Expense
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 50
+        symbol:
+          type: string
+          maxLength: 20
+        uqc:
+          type: string
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_active
+      - name
+      - symbol
+      - uqc
+    UnitRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        symbol:
+          type: string
+          minLength: 1
+          maxLength: 20
+        uqc:
+          type: string
+          minLength: 1
+      required:
+      - name
+      - symbol
+      - uqc
+    Uqc:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 3
+        description:
+          type: string
+          maxLength: 50
+      required:
+      - code
+      - description
     User:
       type: object
       properties:
@@ -2555,6 +6379,52 @@ components:
       - id
       - language
       - phone
+    Warehouse:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        address:
+          type: string
+        is_default:
+          type: boolean
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_active
+      - is_default
+      - name
+    WarehouseRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        address:
+          type: string
+      required:
+      - name
     _Amounts:
       type: object
       properties:

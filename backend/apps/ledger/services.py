@@ -35,9 +35,13 @@ MAX_AMOUNT = Decimal(10) ** (MONEY_MAX_DIGITS - MONEY_DECIMAL_PLACES)
 
 @dataclass(frozen=True)
 class Line:
+    """One journal line. ``party`` tags it with a customer or vendor; a line on a
+    party's own ledger account gets that party automatically."""
+
     account: Account
     debit: Decimal | int | str = ZERO
     credit: Decimal | int | str = ZERO
+    party: object = None  # parties.Party
 
 
 class InvalidJournalLine(BusinessRuleError):
@@ -115,9 +119,10 @@ def _amount(value, field: str) -> Decimal:
     return amount.quantize(CENT)
 
 
-def _clean_lines(
-    lines, *, business, allow_inactive: bool
-) -> list[tuple[Account, Decimal, Decimal]]:
+def _clean_lines(lines, *, business, allow_inactive: bool) -> list[tuple]:
+    """Returns (account, debit, credit, party id) per line."""
+    from apps.parties.models import Party
+
     lines = list(lines)
     if len(lines) < 2:
         raise InvalidJournalLine(_("A journal entry needs at least two lines."))
@@ -127,6 +132,15 @@ def _clean_lines(
     if not allow_inactive:
         accounts = accounts.filter(is_active=True)
     known = {account.pk: account for account in accounts}
+    party_ids = {line.party.pk for line in lines if line.party is not None}
+    parties = set(
+        Party.objects.for_business(business).filter(pk__in=party_ids).values_list("pk", flat=True)
+    )
+    account_party = dict(
+        Party.objects.for_business(business)
+        .filter(ledger_account_id__in=account_ids)
+        .values_list("ledger_account_id", "pk")
+    )
 
     cleaned = []
     for index, line in enumerate(lines):
@@ -140,10 +154,17 @@ def _clean_lines(
             # Another business's account looks the same as an unknown one.
             message = _("This account does not exist or is inactive.")
             raise InvalidJournalLine(message, fields={f"lines[{index}].account": [message]})
-        cleaned.append((account, debit, credit))
+        party_id = line.party.pk if line.party is not None else account_party.get(account.pk)
+        if line.party is not None and party_id not in parties:
+            message = _("This party does not exist.")
+            raise InvalidJournalLine(message, fields={f"lines[{index}].party": [message]})
+        if account.pk in account_party and party_id != account_party[account.pk]:
+            message = _("A party's own account can only carry that party.")
+            raise InvalidJournalLine(message, fields={f"lines[{index}].party": [message]})
+        cleaned.append((account, debit, credit, party_id))
 
-    total_debit = sum((debit for _account, debit, _credit in cleaned), ZERO)
-    total_credit = sum((credit for _account, _debit, credit in cleaned), ZERO)
+    total_debit = sum((line[1] for line in cleaned), ZERO)
+    total_credit = sum((line[2] for line in cleaned), ZERO)
     if total_debit != total_credit:
         raise UnbalancedEntry(
             _("Debits (%(debit)s) and credits (%(credit)s) must be equal.")
@@ -156,7 +177,14 @@ def _clean_lines(
 
 
 def _line_snapshot(line: JournalLine) -> dict:
-    return {"account": str(line.account_id), "debit": str(line.debit), "credit": str(line.credit)}
+    snapshot = {
+        "account": str(line.account_id),
+        "debit": str(line.debit),
+        "credit": str(line.credit),
+    }
+    if line.party_id:
+        snapshot["party"] = str(line.party_id)
+    return snapshot
 
 
 def _post(
@@ -195,11 +223,12 @@ def _post(
                 business=business,
                 entry=entry,
                 account=account,
+                party_id=party_id,
                 date=date,
                 debit=debit,
                 credit=credit,
             )
-            for account, debit, credit in cleaned
+            for account, debit, credit, party_id in cleaned
         ]
     )
     audit.record(
@@ -263,8 +292,8 @@ def reverse_journal(
             code="reversal_before_entry",
         )
     lines = [
-        Line(account=line.account, debit=line.credit, credit=line.debit)
-        for line in entry.lines.select_related("account")
+        Line(account=line.account, debit=line.credit, credit=line.debit, party=line.party)
+        for line in entry.lines.select_related("account", "party")
     ]
     with duplicates_as_conflict():  # a parallel reversal loses on the unique link
         return _post(

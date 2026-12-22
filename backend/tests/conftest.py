@@ -8,6 +8,20 @@ from tests.factories import make_business, make_member
 
 
 @pytest.fixture(autouse=True)
+def _reload_reference_data(request):
+    """A ``transaction=True`` test empties every table when it ends, including the
+    national reference data (states, UQC, GST rates) the migrations loaded. Load it
+    again so the tests after it see the same database as the others."""
+    yield
+    marker = request.node.get_closest_marker("django_db")
+    if marker and marker.kwargs.get("transaction"):
+        from apps.reference import loader
+
+        with request.getfixturevalue("django_db_blocker").unblock():
+            loader.load()
+
+
+@pytest.fixture(autouse=True)
 def _clear_throttle_counters():
     cache.clear()
     yield

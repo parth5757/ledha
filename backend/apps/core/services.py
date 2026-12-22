@@ -17,6 +17,7 @@ The generic services below are enough for simple master data. Modules with real 
 
 from contextlib import contextmanager
 
+from django.core.exceptions import ValidationError
 from django.db import IntegrityError, models, transaction
 from django.db.models import ProtectedError, RestrictedError
 from django.utils.translation import gettext as _
@@ -40,6 +41,28 @@ def duplicates_as_conflict():
                 _("A record with these details already exists."), code="duplicate"
             ) from exc
         raise
+
+
+class FieldErrors:
+    """Collects field errors and raises them together."""
+
+    def __init__(self):
+        self.errors: dict[str, list[str]] = {}
+
+    def add(self, field: str, message) -> None:
+        self.errors.setdefault(field, []).append(str(message))
+
+    def check(self, field: str, function, *args, **kwargs):
+        try:
+            return function(*args, **kwargs)
+        except ValidationError as exc:
+            for message in exc.messages:
+                self.add(field, message)
+            return None
+
+    def raise_if_any(self) -> None:
+        if self.errors:
+            raise ValidationError(self.errors)
 
 
 def _user_or_none(user):

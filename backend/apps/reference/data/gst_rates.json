@@ -1,0 +1,22 @@
+{
+  "source": "GST rate slabs (rate = CGST + SGST, or IGST). Review before relying on them: see docs/adr/0004.",
+  "notes": [
+    "12% ends with the rationalisation of 22-09-2025; 40% starts then.",
+    "28% stays open: tobacco products remain at 28% plus compensation cess.",
+    "Cess combinations (e.g. 28% + 12% cess) are added as rows with cess_rate when needed."
+  ],
+  "rates": [
+    {"kind": "exempt", "rate": "0", "effective_from": "2017-07-01"},
+    {"kind": "nil_rated", "rate": "0", "effective_from": "2017-07-01"},
+    {"kind": "non_gst", "rate": "0", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "0.1", "effective_from": "2017-10-23"},
+    {"kind": "taxable", "rate": "0.25", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "1.5", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "3", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "5", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "12", "effective_from": "2017-07-01", "effective_to": "2025-09-21"},
+    {"kind": "taxable", "rate": "18", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "28", "effective_from": "2017-07-01"},
+    {"kind": "taxable", "rate": "40", "effective_from": "2025-09-22"}
+  ]
+}
