@@ -13,7 +13,14 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.catalog.models import Category, Product, Unit
-from apps.inventory.models import Warehouse
+from apps.inventory.models import (
+    MovementType,
+    StockAdjustment,
+    StockBalance,
+    StockMovement,
+    StockTransfer,
+    Warehouse,
+)
 from apps.ledger import services as ledger
 from apps.ledger.models import Account, AccountType
 from apps.parties.models import Party, PartyType
@@ -260,6 +267,112 @@ class WarehouseFactory(TenantFactory):
         return {"name": unique("Godown"), "address": "Station Road"}
 
 
+def make_stock(
+    business: Business,
+    product: Product | None = None,
+    warehouse: Warehouse | None = None,
+    quantity="10",
+    unit_cost="10.00",
+    **fields,
+) -> StockMovement:
+    """Put stock in through move_stock (an opening movement, no journal entry)."""
+    from datetime import date
+
+    from apps.inventory.services import move_stock
+
+    return move_stock(
+        product=product or make_product(business),
+        warehouse=warehouse or make_warehouse(business),
+        quantity=Decimal(quantity),
+        unit_cost=Decimal(unit_cost),
+        movement_type=fields.pop("movement_type", MovementType.OPENING),
+        date=fields.pop("date", date(2026, 6, 1)),
+        source_type=fields.pop("source_type", "test"),
+        **fields,
+    )
+
+
+class StockBalanceFactory(TenantFactory):
+    model = StockBalance
+
+    def make(self, business):
+        movement = make_stock(business)
+        return StockBalance.objects.get(product=movement.product, warehouse=movement.warehouse)
+
+    def payload(self, business):
+        return {}
+
+
+class StockMovementFactory(TenantFactory):
+    model = StockMovement
+
+    def make(self, business):
+        return make_stock(business)
+
+    def payload(self, business):
+        return {}
+
+
+class StockTransferFactory(TenantFactory):
+    model = StockTransfer
+
+    def make(self, business):
+        from apps.inventory.documents import create_transfer
+
+        return create_transfer(business=business, user=None, data=self._data(business))
+
+    def _data(self, business):
+        from datetime import date
+
+        movement = make_stock(business)
+        return {
+            "date": date(2026, 6, 2),
+            "from_warehouse": movement.warehouse,
+            "to_warehouse": make_warehouse(business),
+            "lines": [{"product": movement.product, "quantity": Decimal("1")}],
+        }
+
+    def payload(self, business):
+        data = self._data(business)
+        return {
+            "from_warehouse": str(data["from_warehouse"].pk),
+            "to_warehouse": str(data["to_warehouse"].pk),
+            "lines": [{"product": str(data["lines"][0]["product"].pk), "quantity": "1"}],
+        }
+
+
+class StockAdjustmentFactory(TenantFactory):
+    model = StockAdjustment
+
+    def make(self, business):
+        from datetime import date
+
+        from apps.inventory.documents import create_adjustment
+
+        ledger.ensure_system_accounts(business=business, user=None)
+        movement = make_stock(business)
+        return create_adjustment(
+            business=business,
+            user=None,
+            data={
+                "date": date(2026, 6, 2),
+                "warehouse": movement.warehouse,
+                "reason": "damage",
+                "lines": [{"product": movement.product, "quantity": Decimal("-1")}],
+            },
+            may_set_cost=True,
+        )
+
+    def payload(self, business):
+        ledger.ensure_system_accounts(business=business, user=None)
+        movement = make_stock(business)
+        return {
+            "warehouse": str(movement.warehouse.pk),
+            "reason": "damage",
+            "lines": [{"product": str(movement.product.pk), "quantity": "-1"}],
+        }
+
+
 TENANT_FACTORIES: dict[type, TenantFactory] = {
     factory.model: factory
     for factory in (
@@ -273,6 +386,10 @@ TENANT_FACTORIES: dict[type, TenantFactory] = {
         ProductFactory(),
         WarehouseFactory(),
         PartyFactory(),
+        StockBalanceFactory(),
+        StockMovementFactory(),
+        StockTransferFactory(),
+        StockAdjustmentFactory(),
     )
 }
 

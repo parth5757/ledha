@@ -65,3 +65,25 @@ class TenantModelSerializer(serializers.ModelSerializer):
             target.queryset = queryset.none()
         else:
             target.queryset = queryset.filter(business=business)
+
+
+class HidesCostMixin:
+    """Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+    capability (2.2.4: no purchase cost or margin for billing and store staff). The
+    schema marks these fields optional (``core.schema``). Nested serializers using the
+    mixin read the same request from the root's context."""
+
+    cost_fields: tuple[str, ...] = ()
+
+    def sees_cost(self) -> bool:
+        from apps.tenancy.permissions import Capability, has_capability
+
+        request = self.context.get("request")
+        return has_capability(getattr(request, "membership", None), Capability.VIEW_COST)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if self.cost_fields and not self.sees_cost():
+            for name in self.cost_fields:
+                data.pop(name, None)
+        return data

@@ -239,6 +239,8 @@ SPECTACULAR_SETTINGS = {
         "HealthStatusEnum": "apps.core.serializers.STATUS_CHOICES",
         "AccountTypeEnum": "apps.ledger.models.AccountType",
         "PartyTypeEnum": "apps.parties.models.PartyType",
+        "AdjustmentReasonEnum": "apps.inventory.models.AdjustmentReason",
+        "MovementTypeEnum": "apps.inventory.models.MovementType",
     },
     "COMPONENT_SPLIT_REQUEST": True,
 }

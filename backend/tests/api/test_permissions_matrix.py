@@ -88,6 +88,25 @@ EXPECTED.update(
     }
 )
 
+# Stock (2.2.4): everyone but delivery sees stock levels and movements (billing staff
+# check stock while selling); adjustments and transfers are store work: owner and store
+# staff (manage_stock). Opening stock is master setup: owner and accountant.
+STOCK = frozenset({Role.OWNER, Role.STORE_STAFF})
+EXPECTED.update(
+    {
+        ("stock-balance-list", "get"): NOT_DELIVERY,
+        ("stock-movement-list", "get"): NOT_DELIVERY,
+        ("stock-movement-detail", "get"): NOT_DELIVERY,
+        ("stock-transfer-list", "get"): STOCK,
+        ("stock-transfer-list", "post"): STOCK,
+        ("stock-transfer-detail", "get"): STOCK,
+        ("stock-adjustment-list", "get"): STOCK,
+        ("stock-adjustment-list", "post"): STOCK,
+        ("stock-adjustment-detail", "get"): STOCK,
+        ("product-opening-stock", "post"): MASTERS,
+    }
+)
+
 # Excel import and its template: owner and accountant (they edit masters).
 for _basename in ("product", "party"):
     EXPECTED[(f"{_basename}-import-file", "post")] = MASTERS

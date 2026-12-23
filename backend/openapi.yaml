@@ -3224,6 +3224,95 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
+  /api/v1/products/{id}/opening-stock/:
+    post:
+      operationId: products_opening_stock_create
+      description: 'Opening stock of this product in one warehouse, dated the first
+        day of the books: a stock movement and a journal entry (Dr Inventory / Cr
+        Opening Balance Equity). Once per warehouse, before any other movement there;
+        later changes are stock adjustments.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this product.
+        required: true
+      tags:
+      - products
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpeningStockRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
   /api/v1/products/{id}/reactivate/:
     post:
       operationId: products_reactivate_create
@@ -3608,6 +3697,684 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
           description: ''
         '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/adjustments/:
+    get:
+      operationId: stock_adjustments_list
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: reason
+        schema:
+          type: string
+          enum:
+          - count
+          - damage
+          - expiry
+          - found
+          - other
+          - theft
+        description: |-
+          * `damage` - Damaged
+          * `expiry` - Expired
+          * `theft` - Lost or stolen
+          * `count` - Stock count
+          * `found` - Found
+          * `other` - Other
+      - in: query
+        name: warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockAdjustmentList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: stock_adjustments_create
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - stock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockAdjustmentRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/adjustments/{id}/:
+    get:
+      operationId: stock_adjustments_retrieve
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this stock adjustment.
+        required: true
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockAdjustment'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/movements/:
+    get:
+      operationId: stock_movements_list
+      description: 'Movement history, newest first: where every unit came from and
+        went.'
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: movement_type
+        schema:
+          type: string
+          enum:
+          - adjustment
+          - opening
+          - purchase
+          - purchase_return
+          - sale
+          - sale_return
+          - transfer_in
+          - transfer_out
+        description: |-
+          * `opening` - Opening stock
+          * `purchase` - Purchase
+          * `purchase_return` - Purchase return
+          * `sale` - Sale
+          * `sale_return` - Sale return
+          * `adjustment` - Adjustment
+          * `transfer_in` - Transfer in
+          * `transfer_out` - Transfer out
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockMovementList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/movements/{id}/:
+    get:
+      operationId: stock_movements_retrieve
+      description: 'Movement history, newest first: where every unit came from and
+        went.'
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this stock movement.
+        required: true
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockMovement'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/summary/:
+    get:
+      operationId: stock_summary_list
+      description: |-
+        Stock summary: quantity (and, for roles that see cost, value) per product and
+        warehouse.
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: category
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: low_stock
+        schema:
+          type: boolean
+        description: Only products at or below their minimum stock.
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: product
+        schema:
+          type: string
+          format: uuid
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Name (fuzzy, typos allowed), or exact SKU or barcode. Best matches
+          first.
+      - in: query
+        name: warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockBalanceList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/transfers/:
+    get:
+      operationId: stock_transfers_list
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: query
+        name: from_warehouse
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: to_warehouse
+        schema:
+          type: string
+          format: uuid
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedStockTransferList'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+    post:
+      operationId: stock_transfers_create
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Optional key (up to 255 characters). Repeating a request with
+          the same key within 48 hours returns the first response instead of creating
+          a duplicate.
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      tags:
+      - stock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockTransferRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+  /api/v1/stock/transfers/{id}/:
+    get:
+      operationId: stock_transfers_retrieve
+      description: Posted at once; never edited or deleted (fix mistakes with another
+        document).
+      parameters:
+      - in: header
+        name: X-Business-ID
+        schema:
+          type: string
+          format: uuid
+        description: Business the request works on. The user needs an active membership
+          in it.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: A UUID string identifying this stock transfer.
+        required: true
+      tags:
+      - stock
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockTransfer'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: ''
+        '404':
           content:
             application/json:
               schema:
@@ -4758,6 +5525,22 @@ components:
         * `equity` - Equity
         * `income` - Income
         * `expense` - Expense
+    AdjustmentReasonEnum:
+      enum:
+      - damage
+      - expiry
+      - theft
+      - count
+      - found
+      - other
+      type: string
+      description: |-
+        * `damage` - Damaged
+        * `expiry` - Expired
+        * `theft` - Lost or stolen
+        * `count` - Stock count
+        * `found` - Found
+        * `other` - Other
     Business:
       type: object
       description: A business as one of its members sees it, with their own role in
@@ -4906,6 +5689,7 @@ components:
       - cancel_documents
       - manage_masters
       - view_parties
+      - view_stock
       - view_cost
       - view_reports
       - manage_accounts
@@ -4926,6 +5710,7 @@ components:
         * `cancel_documents` - Cancel posted documents
         * `manage_masters` - Manage products, parties and tax rates
         * `view_parties` - See customers and vendors
+        * `view_stock` - See stock levels and movements
         * `view_cost` - See purchase cost and margin
         * `view_reports` - See reports and GST returns
         * `manage_accounts` - Journal, banking, loans, expenses and GST
@@ -5290,6 +6075,26 @@ components:
       - is_active
       - role
       - user
+    MovementTypeEnum:
+      enum:
+      - opening
+      - purchase
+      - purchase_return
+      - sale
+      - sale_return
+      - adjustment
+      - transfer_in
+      - transfer_out
+      type: string
+      description: |-
+        * `opening` - Opening stock
+        * `purchase` - Purchase
+        * `purchase_return` - Purchase return
+        * `sale` - Sale
+        * `sale_return` - Sale return
+        * `adjustment` - Adjustment
+        * `transfer_in` - Transfer in
+        * `transfer_out` - Transfer out
     OpeningBalanceTypeEnum:
       enum:
       - receivable
@@ -5298,6 +6103,25 @@ components:
       description: |-
         * `receivable` - They owe us
         * `payable` - We owe them
+    OpeningStockRequest:
+      type: object
+      properties:
+        warehouse:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          description: Cost per unit, excluding GST.
+      required:
+      - quantity
+      - unit_cost
+      - warehouse
     PaginatedAccountList:
       type: object
       required:
@@ -5436,6 +6260,94 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Product'
+    PaginatedStockAdjustmentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustment'
+    PaginatedStockBalanceList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockBalance'
+    PaginatedStockMovementList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockMovement'
+    PaginatedStockTransferList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransfer'
     PaginatedUnitList:
       type: object
       required:
@@ -6146,6 +7058,459 @@ components:
         * `union_territory` - Union territory
         * `other_territory` - Other territory
         * `foreign` - Outside India
+    StockAdjustment:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: 'Default: today (India).'
+        warehouse:
+          type: string
+          format: uuid
+        reason:
+          $ref: '#/components/schemas/AdjustmentReasonEnum'
+        notes:
+          type: string
+          description: Required when the reason is 'other'.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustmentLine'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: 'Change in stock value: + gain, - loss. Missing for roles that
+            may not see cost.'
+        journal_entry:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_by
+      - id
+      - journal_entry
+      - lines
+      - reason
+      - warehouse
+    StockAdjustmentLine:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        product:
+          type: string
+          format: uuid
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+          description: 'Change: + found, - lost.'
+        counted_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+          description: 'Stock count: the quantity found. Give this or quantity.'
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: 'Cost of found stock (only roles that see cost). Default: the
+            average. Missing for roles that may not see cost.'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Change in stock value. Missing for roles that may not see cost.
+      required:
+      - product
+      - product_name
+    StockAdjustmentLineRequest:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        product:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+          description: 'Change: + found, - lost.'
+        counted_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          nullable: true
+          description: 'Stock count: the quantity found. Give this or quantity.'
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          nullable: true
+          description: 'Cost of found stock (only roles that see cost). Default: the
+            average. Missing for roles that may not see cost.'
+      required:
+      - product
+    StockAdjustmentRequest:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        date:
+          type: string
+          format: date
+          description: 'Default: today (India).'
+        warehouse:
+          type: string
+          format: uuid
+        reason:
+          $ref: '#/components/schemas/AdjustmentReasonEnum'
+        notes:
+          type: string
+          description: Required when the reason is 'other'.
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockAdjustmentLineRequest'
+      required:
+      - lines
+      - reason
+      - warehouse
+    StockBalance:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        unit_symbol:
+          type: string
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        avg_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          readOnly: true
+          description: Weighted average cost. Missing for roles that may not see cost.
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Stock value. Missing for roles that may not see cost.
+        min_stock:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        is_low:
+          type: boolean
+          readOnly: true
+          description: At or below min_stock.
+      required:
+      - id
+      - is_low
+      - min_stock
+      - product
+      - product_name
+      - quantity
+      - sku
+      - unit_symbol
+      - warehouse
+      - warehouse_name
+    StockMovement:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        movement_type:
+          allOf:
+          - $ref: '#/components/schemas/MovementTypeEnum'
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        warehouse:
+          type: string
+          format: uuid
+          readOnly: true
+        warehouse_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+          description: + in, - out.
+        unit_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          readOnly: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: 'Value added to stock: + in, - out (cost of goods).'
+        cost_variance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Negative-stock true-up; usually 0.
+        quantity_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+          readOnly: true
+        avg_cost_after:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,4})?$
+          readOnly: true
+        source_type:
+          type: string
+          readOnly: true
+        source_id:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_by
+      - date
+      - id
+      - movement_type
+      - product
+      - product_name
+      - quantity
+      - quantity_after
+      - source_id
+      - source_type
+      - warehouse
+      - warehouse_name
+    StockTransfer:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: 'Default: today (India).'
+        from_warehouse:
+          type: string
+          format: uuid
+        to_warehouse:
+          type: string
+          format: uuid
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransferLine'
+        journal_entry:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+          description: Only when a negative-stock true-up changed the stock value.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_by:
+          type: string
+          format: uuid
+          readOnly: true
+          nullable: true
+      required:
+      - created_at
+      - created_by
+      - from_warehouse
+      - id
+      - journal_entry
+      - lines
+      - to_warehouse
+    StockTransferLine:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        product:
+          type: string
+          format: uuid
+        product_name:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Stock value moved. Missing for roles that may not see cost.
+      required:
+      - product
+      - product_name
+      - quantity
+    StockTransferLineRequest:
+      type: object
+      description: |-
+        Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+        capability (2.2.4: no purchase cost or margin for billing and store staff). The
+        schema marks these fields optional (``core.schema``). Nested serializers using the
+        mixin read the same request from the root's context.
+      properties:
+        product:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,3})?$
+      required:
+      - product
+      - quantity
+    StockTransferRequest:
+      type: object
+      description: |-
+        ModelSerializer whose related fields only accept the current business's rows.
+
+        A foreign key to another business's object is reported as "does not exist", the same
+        as a random id, so the response does not reveal that the object exists.
+        Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+      properties:
+        date:
+          type: string
+          format: date
+          description: 'Default: today (India).'
+        from_warehouse:
+          type: string
+          format: uuid
+        to_warehouse:
+          type: string
+          format: uuid
+        notes:
+          type: string
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/StockTransferLineRequest'
+      required:
+      - from_warehouse
+      - lines
+      - to_warehouse
     TaxRate:
       type: object
       properties:

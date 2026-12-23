@@ -721,6 +721,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/{id}/opening-stock/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Opening stock of this product in one warehouse, dated the first day of the books: a stock movement and a journal entry (Dr Inventory / Cr Opening Balance Equity). Once per warehouse, before any other movement there; later changes are stock adjustments. */
+        post: operations["products_opening_stock_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/reactivate/": {
         parameters: {
             query?: never;
@@ -832,6 +849,130 @@ export interface paths {
         };
         /** @description Opening balance, movements in the period and closing balance per account, from the journal. Total debits always equal total credits. */
         get: operations["report_trial_balance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/adjustments/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        get: operations["stock_adjustments_list"];
+        put?: never;
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        post: operations["stock_adjustments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/adjustments/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        get: operations["stock_adjustments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/movements/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Movement history, newest first: where every unit came from and went. */
+        get: operations["stock_movements_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/movements/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Movement history, newest first: where every unit came from and went. */
+        get: operations["stock_movements_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/summary/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Stock summary: quantity (and, for roles that see cost, value) per product and
+         *     warehouse.
+         */
+        get: operations["stock_summary_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/transfers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        get: operations["stock_transfers_list"];
+        put?: never;
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        post: operations["stock_transfers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock/transfers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Posted at once; never edited or deleted (fix mistakes with another document). */
+        get: operations["stock_transfers_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1032,6 +1173,16 @@ export interface components {
          * @enum {string}
          */
         AccountTypeEnum: "asset" | "liability" | "equity" | "income" | "expense";
+        /**
+         * @description * `damage` - Damaged
+         *     * `expiry` - Expired
+         *     * `theft` - Lost or stolen
+         *     * `count` - Stock count
+         *     * `found` - Found
+         *     * `other` - Other
+         * @enum {string}
+         */
+        AdjustmentReasonEnum: "damage" | "expiry" | "theft" | "count" | "found" | "other";
         /** @description A business as one of its members sees it, with their own role in it. */
         Business: {
             /** Format: uuid */
@@ -1085,6 +1236,7 @@ export interface components {
          *     * `cancel_documents` - Cancel posted documents
          *     * `manage_masters` - Manage products, parties and tax rates
          *     * `view_parties` - See customers and vendors
+         *     * `view_stock` - See stock levels and movements
          *     * `view_cost` - See purchase cost and margin
          *     * `view_reports` - See reports and GST returns
          *     * `manage_accounts` - Journal, banking, loans, expenses and GST
@@ -1099,7 +1251,7 @@ export interface components {
          *     * `own_deliveries` - Update deliveries assigned to me
          * @enum {string}
          */
-        CapabilitiesEnum: "manage_users" | "manage_business" | "delete_drafts" | "cancel_documents" | "manage_masters" | "view_parties" | "view_cost" | "view_reports" | "manage_accounts" | "create_sales" | "receive_payments" | "make_payments" | "create_purchases" | "receive_purchases" | "manage_stock" | "manage_hr" | "manage_deliveries" | "own_deliveries";
+        CapabilitiesEnum: "manage_users" | "manage_business" | "delete_drafts" | "cancel_documents" | "manage_masters" | "view_parties" | "view_stock" | "view_cost" | "view_reports" | "manage_accounts" | "create_sales" | "receive_payments" | "make_payments" | "create_purchases" | "receive_purchases" | "manage_stock" | "manage_hr" | "manage_deliveries" | "own_deliveries";
         /**
          * @description ModelSerializer whose related fields only accept the current business's rows.
          *
@@ -1271,11 +1423,34 @@ export interface components {
             readonly created_at: string;
         };
         /**
+         * @description * `opening` - Opening stock
+         *     * `purchase` - Purchase
+         *     * `purchase_return` - Purchase return
+         *     * `sale` - Sale
+         *     * `sale_return` - Sale return
+         *     * `adjustment` - Adjustment
+         *     * `transfer_in` - Transfer in
+         *     * `transfer_out` - Transfer out
+         * @enum {string}
+         */
+        MovementTypeEnum: "opening" | "purchase" | "purchase_return" | "sale" | "sale_return" | "adjustment" | "transfer_in" | "transfer_out";
+        /**
          * @description * `receivable` - They owe us
          *     * `payable` - We owe them
          * @enum {string}
          */
         OpeningBalanceTypeEnum: "receivable" | "payable";
+        OpeningStockRequest: {
+            /** Format: uuid */
+            warehouse: string;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * Format: decimal
+             * @description Cost per unit, excluding GST.
+             */
+            unit_cost: string;
+        };
         PaginatedAccountList: {
             /** @example 123 */
             count: number;
@@ -1365,6 +1540,64 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Product"][];
+        };
+        PaginatedStockAdjustmentList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockAdjustment"][];
+        };
+        PaginatedStockBalanceList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockBalance"][];
+        };
+        PaginatedStockMovementList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockMovement"][];
+        };
+        PaginatedStockTransferList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StockTransfer"][];
         };
         PaginatedUnitList: {
             /** @example 123 */
@@ -1744,6 +1977,275 @@ export interface components {
          * @enum {string}
          */
         StateKindEnum: "state" | "union_territory" | "other_territory" | "foreign";
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockAdjustment: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Format: date
+             * @description Default: today (India).
+             */
+            date?: string;
+            /** Format: uuid */
+            warehouse: string;
+            reason: components["schemas"]["AdjustmentReasonEnum"];
+            /** @description Required when the reason is 'other'. */
+            notes?: string;
+            lines: components["schemas"]["StockAdjustmentLine"][];
+            /**
+             * Format: decimal
+             * @description Change in stock value: + gain, - loss. Missing for roles that may not see cost.
+             */
+            readonly value?: string;
+            /** Format: uuid */
+            readonly journal_entry: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: uuid */
+            readonly created_by: string | null;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockAdjustmentLine: {
+            /** Format: uuid */
+            product: string;
+            readonly product_name: string;
+            /**
+             * Format: decimal
+             * @description Change: + found, - lost.
+             */
+            quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Stock count: the quantity found. Give this or quantity.
+             */
+            counted_quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Cost of found stock (only roles that see cost). Default: the average. Missing for roles that may not see cost.
+             */
+            unit_cost?: string | null;
+            /**
+             * Format: decimal
+             * @description Change in stock value. Missing for roles that may not see cost.
+             */
+            readonly value?: string;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockAdjustmentLineRequest: {
+            /** Format: uuid */
+            product: string;
+            /**
+             * Format: decimal
+             * @description Change: + found, - lost.
+             */
+            quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Stock count: the quantity found. Give this or quantity.
+             */
+            counted_quantity?: string | null;
+            /**
+             * Format: decimal
+             * @description Cost of found stock (only roles that see cost). Default: the average. Missing for roles that may not see cost.
+             */
+            unit_cost?: string | null;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockAdjustmentRequest: {
+            /**
+             * Format: date
+             * @description Default: today (India).
+             */
+            date?: string;
+            /** Format: uuid */
+            warehouse: string;
+            reason: components["schemas"]["AdjustmentReasonEnum"];
+            /** @description Required when the reason is 'other'. */
+            notes?: string;
+            lines: components["schemas"]["StockAdjustmentLineRequest"][];
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockBalance: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly product: string;
+            readonly product_name: string;
+            readonly sku: string;
+            readonly unit_symbol: string;
+            /** Format: uuid */
+            readonly warehouse: string;
+            readonly warehouse_name: string;
+            /** Format: decimal */
+            readonly quantity: string;
+            /**
+             * Format: decimal
+             * @description Weighted average cost. Missing for roles that may not see cost.
+             */
+            readonly avg_cost?: string;
+            /**
+             * Format: decimal
+             * @description Stock value. Missing for roles that may not see cost.
+             */
+            readonly value?: string;
+            /** Format: decimal */
+            readonly min_stock: string;
+            /** @description At or below min_stock. */
+            readonly is_low: boolean;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockMovement: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: date */
+            readonly date: string;
+            readonly movement_type: components["schemas"]["MovementTypeEnum"];
+            /** Format: uuid */
+            readonly product: string;
+            readonly product_name: string;
+            /** Format: uuid */
+            readonly warehouse: string;
+            readonly warehouse_name: string;
+            /**
+             * Format: decimal
+             * @description + in, - out.
+             */
+            readonly quantity: string;
+            /** Format: decimal */
+            readonly unit_cost?: string;
+            /**
+             * Format: decimal
+             * @description Value added to stock: + in, - out (cost of goods).
+             */
+            readonly value?: string;
+            /**
+             * Format: decimal
+             * @description Negative-stock true-up; usually 0.
+             */
+            readonly cost_variance?: string;
+            /** Format: decimal */
+            readonly quantity_after: string;
+            /** Format: decimal */
+            readonly avg_cost_after?: string;
+            readonly source_type: string;
+            /** Format: uuid */
+            readonly source_id: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: uuid */
+            readonly created_by: string | null;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        StockTransfer: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Format: date
+             * @description Default: today (India).
+             */
+            date?: string;
+            /** Format: uuid */
+            from_warehouse: string;
+            /** Format: uuid */
+            to_warehouse: string;
+            notes?: string;
+            lines: components["schemas"]["StockTransferLine"][];
+            /**
+             * Format: uuid
+             * @description Only when a negative-stock true-up changed the stock value.
+             */
+            readonly journal_entry: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: uuid */
+            readonly created_by: string | null;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockTransferLine: {
+            /** Format: uuid */
+            product: string;
+            readonly product_name: string;
+            /** Format: decimal */
+            quantity: string;
+            /**
+             * Format: decimal
+             * @description Stock value moved. Missing for roles that may not see cost.
+             */
+            readonly value?: string;
+        };
+        /**
+         * @description Leaves ``cost_fields`` out of responses for roles without the ``view_cost``
+         *     capability (2.2.4: no purchase cost or margin for billing and store staff). The
+         *     schema marks these fields optional (``core.schema``). Nested serializers using the
+         *     mixin read the same request from the root's context.
+         */
+        StockTransferLineRequest: {
+            /** Format: uuid */
+            product: string;
+            /** Format: decimal */
+            quantity: string;
+        };
+        /**
+         * @description ModelSerializer whose related fields only accept the current business's rows.
+         *
+         *     A foreign key to another business's object is reported as "does not exist", the same
+         *     as a random id, so the response does not reveal that the object exists.
+         *     Needs ``request.business`` in the serializer context (TenantViewSet provides it).
+         */
+        StockTransferRequest: {
+            /**
+             * Format: date
+             * @description Default: today (India).
+             */
+            date?: string;
+            /** Format: uuid */
+            from_warehouse: string;
+            /** Format: uuid */
+            to_warehouse: string;
+            notes?: string;
+            lines: components["schemas"]["StockTransferLineRequest"][];
+        };
         TaxRate: {
             readonly id: number;
             /** @default taxable */
@@ -5301,6 +5803,93 @@ export interface operations {
             };
         };
     };
+    products_opening_stock_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this product. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpeningStockRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     products_reactivate_create: {
         parameters: {
             query?: never;
@@ -5700,6 +6289,623 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_adjustments_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `damage` - Damaged
+                 *     * `expiry` - Expired
+                 *     * `theft` - Lost or stolen
+                 *     * `count` - Stock count
+                 *     * `found` - Found
+                 *     * `other` - Other
+                 */
+                reason?: "count" | "damage" | "expiry" | "found" | "other" | "theft";
+                warehouse?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockAdjustmentList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_adjustments_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAdjustmentRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustment"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_adjustments_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this stock adjustment. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustment"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_movements_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                date_from?: string;
+                date_to?: string;
+                /**
+                 * @description * `opening` - Opening stock
+                 *     * `purchase` - Purchase
+                 *     * `purchase_return` - Purchase return
+                 *     * `sale` - Sale
+                 *     * `sale_return` - Sale return
+                 *     * `adjustment` - Adjustment
+                 *     * `transfer_in` - Transfer in
+                 *     * `transfer_out` - Transfer out
+                 */
+                movement_type?: "adjustment" | "opening" | "purchase" | "purchase_return" | "sale" | "sale_return" | "transfer_in" | "transfer_out";
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: string;
+                warehouse?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockMovementList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_movements_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this stock movement. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMovement"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_summary_list: {
+        parameters: {
+            query?: {
+                category?: string;
+                /** @description Only products at or below their minimum stock. */
+                low_stock?: boolean;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                product?: string;
+                /** @description Name (fuzzy, typos allowed), or exact SKU or barcode. Best matches first. */
+                search?: string;
+                warehouse?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockBalanceList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_transfers_list: {
+        parameters: {
+            query?: {
+                from_warehouse?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                to_warehouse?: string;
+            };
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedStockTransferList"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_transfers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Optional key (up to 255 characters). Repeating a request with the same key within 48 hours returns the first response instead of creating a duplicate. */
+                "Idempotency-Key"?: string;
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockTransferRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    stock_transfers_retrieve: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Business the request works on. The user needs an active membership in it. */
+                "X-Business-ID": string;
+            };
+            path: {
+                /** @description A UUID string identifying this stock transfer. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockTransfer"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

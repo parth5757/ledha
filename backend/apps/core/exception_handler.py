@@ -50,6 +50,10 @@ def flatten_errors(detail, path: str = "") -> tuple[dict[str, list[str]], list[s
             for key, value in node.items():
                 if key in NON_FIELD_KEYS:
                     walk(value, current)
+                elif isinstance(key, int):
+                    # A list's items: DRF >= 3.16 reports many=True errors as
+                    # {index: errors}, only for the items that have errors.
+                    walk(value, f"{current}[{key}]")
                 else:
                     walk(value, f"{current}.{key}" if current else str(key))
         elif isinstance(node, list):

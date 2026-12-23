@@ -1,7 +1,6 @@
 from rest_framework import serializers
 
-from apps.core.serializers import TenantModelSerializer
-from apps.tenancy.permissions import Capability, has_capability
+from apps.core.serializers import HidesCostMixin, TenantModelSerializer
 
 from .models import Category, Product, Unit
 
@@ -20,8 +19,10 @@ class UnitSerializer(TenantModelSerializer):
         read_only_fields = ["is_active"]
 
 
-class ProductSerializer(TenantModelSerializer):
+class ProductSerializer(HidesCostMixin, TenantModelSerializer):
     """purchase_price is left out of responses for roles that may not see cost (2.2.4)."""
+
+    cost_fields = ("purchase_price",)
 
     unit_symbol = serializers.CharField(source="unit.symbol", read_only=True)
     category_name = serializers.CharField(
@@ -67,10 +68,3 @@ class ProductSerializer(TenantModelSerializer):
                 "help_text": "Default: the business setting tax_inclusive_default."
             },
         }
-
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        request = self.context.get("request")
-        if not has_capability(getattr(request, "membership", None), Capability.VIEW_COST):
-            data.pop("purchase_price", None)
-        return data

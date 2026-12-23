@@ -1,8 +1,13 @@
 from django.db.models import Q
 from drf_spectacular.utils import extend_schema, extend_schema_view
+from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from apps.core.search import fuzzy_search, search_parameter
 from apps.core.viewsets import ExcelImportMixin, MasterViewSet
+from apps.inventory import documents
+from apps.inventory.serializers import OpeningStockSerializer, StockMovementSerializer
 from apps.tenancy.permissions import CanManageMasters
 
 from . import imports, services
@@ -68,6 +73,27 @@ class ProductViewSet(ExcelImportMixin, CatalogViewSet):
 
     def update_object(self, instance, data):
         return services.update_product(instance, user=self.request.user, data=data)
+
+    @extend_schema(
+        request=OpeningStockSerializer,
+        responses={201: StockMovementSerializer},
+        description=(
+            "Opening stock of this product in one warehouse, dated the first day of the "
+            "books: a stock movement and a journal entry (Dr Inventory / Cr Opening "
+            "Balance Equity). Once per warehouse, before any other movement there; "
+            "later changes are stock adjustments."
+        ),
+    )
+    @action(detail=True, methods=["post"], url_path="opening-stock")
+    def opening_stock(self, request, pk=None):
+        product = self.get_object()
+        body = OpeningStockSerializer(data=request.data, context={"request": request})
+        body.is_valid(raise_exception=True)
+        movement = documents.set_opening_stock(
+            product=product, user=request.user, **body.validated_data
+        )
+        output = StockMovementSerializer(movement, context={"request": request})
+        return Response(output.data, status=status.HTTP_201_CREATED)
 
     def import_row(self, values):
         return imports.import_product(

@@ -32,8 +32,8 @@ from apps.core.validators import (
 )
 from apps.ledger import services as ledger
 from apps.ledger.models import Account, AccountType
+from apps.numbering.services import books_start
 from apps.reference.services import check_state_code
-from apps.tenancy.models import FinancialYear
 
 from .models import BalanceType, Party, PartyType
 
@@ -125,13 +125,6 @@ def clean_party(data: dict, *, business, current: Party | None = None) -> dict:
 # --- Opening balance -----------------------------------------------------------------
 
 
-def opening_date(business):
-    first = FinancialYear.objects.for_business(business).order_by("start_date").first()
-    if first is None:  # every business has one from create_business
-        raise ValueError("The business has no financial year.")
-    return first.start_date
-
-
 def _post_opening(party: Party, *, user):
     amount = party.opening_balance
     if not amount:
@@ -145,7 +138,7 @@ def _post_opening(party: Party, *, user):
     return ledger.post_journal(
         business=party.business,
         user=user,
-        date=opening_date(party.business),
+        date=books_start(party.business),
         lines=lines,
         source_type=OPENING_SOURCE,
         source_id=party.pk,

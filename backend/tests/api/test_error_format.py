@@ -131,6 +131,24 @@ def test_nested_errors_get_paths():
     assert general == ["Totals do not match"]
 
 
+def test_nested_serializer_errors_from_drf_get_index_paths():
+    """DRF itself (3.16+) reports many=True errors as {index: errors}; the paths must be
+    the same as the ones services use ("lines[1].quantity")."""
+    from rest_framework import serializers
+
+    class Line(serializers.Serializer):
+        quantity = serializers.DecimalField(max_digits=14, decimal_places=3, min_value=1)
+
+    class Document(serializers.Serializer):
+        lines = Line(many=True)
+
+    document = Document(data={"lines": [{"quantity": "1"}, {"quantity": "0"}, {}]})
+    assert not document.is_valid()
+    fields, general = flatten_errors(ValidationError(document.errors).detail)
+    assert set(fields) == {"lines[1].quantity", "lines[2].quantity"}
+    assert general == []
+
+
 def test_business_rule_error_renders_its_code():
     exc = BusinessRuleError(
         "Only 3 units of Tata Salt 1kg in Main Shop",

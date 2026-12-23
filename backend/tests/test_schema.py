@@ -151,3 +151,39 @@ def test_imports_are_multipart_with_a_binary_template(schema):
         content = template["responses"]["200"]["content"]
         xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         assert content[xlsx]["schema"]["format"] == "binary"
+
+
+def test_stock_endpoints_are_documented(schema):
+    paths = schema["paths"]
+    assert set(paths["/api/v1/stock/summary/"]) == {"get"}
+    assert set(paths["/api/v1/stock/movements/"]) == {"get"}
+    assert set(paths["/api/v1/stock/movements/{id}/"]) == {"get"}
+    for base in ("transfers", "adjustments"):  # posted at once, never edited or deleted
+        assert set(paths[f"/api/v1/stock/{base}/"]) == {"get", "post"}
+        assert set(paths[f"/api/v1/stock/{base}/{{id}}/"]) == {"get"}
+    opening = paths["/api/v1/products/{id}/opening-stock/"]["post"]
+    assert set(opening["responses"]) >= {"201"}
+    filters = {p["name"] for p in paths["/api/v1/stock/movements/"]["get"]["parameters"]}
+    assert {"product", "warehouse", "movement_type", "date_from", "date_to"} <= filters
+    filters = {p["name"] for p in paths["/api/v1/stock/summary/"]["get"]["parameters"]}
+    assert {"search", "warehouse", "category", "low_stock"} <= filters
+
+
+@pytest.mark.parametrize(
+    ("component", "cost_fields", "always"),
+    [
+        ("StockBalance", ("avg_cost", "value"), "quantity"),
+        ("StockMovement", ("unit_cost", "value", "cost_variance", "avg_cost_after"), "quantity"),
+        ("StockTransferLine", ("value",), "quantity"),
+        ("StockAdjustment", ("value",), "reason"),
+        ("StockAdjustmentLine", ("unit_cost", "value"), "product"),
+    ],
+)
+def test_stock_cost_may_be_missing(schema, component, cost_fields, always):
+    """Roles without view_cost never receive these, so the contract must not promise them."""
+    body = schema["components"]["schemas"][component]
+    for field in cost_fields:
+        assert field in body["properties"]
+        assert field not in body.get("required", [])
+        assert body["properties"][field]["type"] == "string"  # money and cost: Decimal strings
+    assert always in body["required"]  # only the cost fields are taken out

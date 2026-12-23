@@ -7,18 +7,29 @@ from apps.core.tenancy import HEADER as BUSINESS_HEADER
 from tests.factories import make_business, make_member
 
 
+def _uses_database(request) -> bool:
+    if request.node.get_closest_marker("django_db"):
+        return True
+    from django.test import TransactionTestCase  # Django/hypothesis test classes
+
+    return isinstance(getattr(request, "instance", None), TransactionTestCase)
+
+
 @pytest.fixture(autouse=True)
-def _reload_reference_data(request):
-    """A ``transaction=True`` test empties every table when it ends, including the
-    national reference data (states, UQC, GST rates) the migrations loaded. Load it
-    again so the tests after it see the same database as the others."""
-    yield
-    marker = request.node.get_closest_marker("django_db")
-    if marker and marker.kwargs.get("transaction"):
+def _reference_data(request):
+    """The national reference data (states, UQC, GST rates) is loaded by a migration,
+    but a ``transaction=True`` test empties every table when it ends. Before each
+    database test, load it again if it is gone, so every test sees the same data
+    whatever ran before it."""
+    if _uses_database(request):
+        request.getfixturevalue("django_db_setup")  # the test database, never the real one
         from apps.reference import loader
+        from apps.reference.models import State
 
         with request.getfixturevalue("django_db_blocker").unblock():
-            loader.load()
+            if not State.objects.exists():
+                loader.load()
+    yield
 
 
 @pytest.fixture(autouse=True)

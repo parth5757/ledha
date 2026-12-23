@@ -38,6 +38,15 @@ def financial_year_for(business, day: date) -> FinancialYear:
     return year
 
 
+def books_start(business) -> date:
+    """First day of the business's first financial year: the date of opening balances
+    and opening stock."""
+    first = FinancialYear.objects.for_business(business).order_by("start_date").first()
+    if first is None:  # every business has one from create_business
+        raise ValueError("The business has no financial year.")
+    return first.start_date
+
+
 def _check_format(*, prefix: str, year: FinancialYear, padding: int, number: int = 1) -> None:
     try:
         format_number(

@@ -44,6 +44,17 @@ class ErrorAutoSchema(AutoSchema):
         codes.append("429")  # every endpoint is throttled
         return codes
 
+    def _map_basic_serializer(self, serializer, direction):
+        # Cost fields (HidesCostMixin) are missing for roles that may not see cost, so
+        # the schema must not promise them.
+        schema = super()._map_basic_serializer(serializer, direction)
+        hidden = set(getattr(serializer, "cost_fields", ()))
+        if hidden and "required" in schema:
+            schema["required"] = [name for name in schema["required"] if name not in hidden]
+            if not schema["required"]:
+                del schema["required"]
+        return schema
+
     def _get_response_bodies(self, direction="response"):
         responses = super()._get_response_bodies(direction)
         for code in self._error_codes():

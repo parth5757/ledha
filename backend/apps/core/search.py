@@ -23,18 +23,22 @@ def search_parameter(codes: str) -> OpenApiParameter:
     )
 
 
-def fuzzy_search(queryset, term: str, *, exact: Q | None = None):
+def fuzzy_search(queryset, term: str, *, exact: Q | None = None, name_field: str = "name"):
     term = (term or "").strip()[:MAX_TERM]
     if not term:
         return queryset
     exact_match = exact if exact is not None else Q(pk__in=[])
     return (
         queryset.annotate(
-            similarity=TrigramWordSimilarity(Value(term.upper()), Upper("name")),
+            similarity=TrigramWordSimilarity(Value(term.upper()), Upper(name_field)),
             exact_code=Case(
                 When(exact_match, then=Value(1)), default=Value(0), output_field=IntegerField()
             ),
         )
-        .filter(Q(exact_code=1) | Q(name__icontains=term) | Q(similarity__gte=MIN_SIMILARITY))
-        .order_by("-exact_code", "-similarity", "name", "pk")
+        .filter(
+            Q(exact_code=1)
+            | Q(**{f"{name_field}__icontains": term})
+            | Q(similarity__gte=MIN_SIMILARITY)
+        )
+        .order_by("-exact_code", "-similarity", name_field, "pk")
     )
